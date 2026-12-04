@@ -1,5 +1,3 @@
-# P.E.T-MIni-
-
 # P.E.T Mini
 
 Embedded firmware and hardware validation suite for **P.E.T Mini**, built around the **Seeed Studio XIAO MG24 Sense** (`EFR32MG24B220F1536IM48`).
