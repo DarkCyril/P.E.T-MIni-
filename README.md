@@ -90,6 +90,7 @@ Install these through Arduino Library Manager, including their required dependen
 - [Seeed Studio XIAO MG24 / MG24 Sense Documentation](https://wiki.seeedstudio.com/xiao_mg24_getting_started/)
 - [Adafruit ST7735 and ST7789 Library Source](https://github.com/adafruit/Adafruit-ST7735-Library)
 - [API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/)
+- [EFR32xG24 Wireless SoC Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efr32xg24-rm.pdf)
 
 The module is marked **ST7789**; its exact controller suffix has not been confirmed. The ST7789V datasheet is used as a reference for commands, timing, and pixel formats.
 
