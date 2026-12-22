@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="ASCII"?>
+<model:MDescriptors xmlns:model="http://www.silabs.com/ss/Studio.ecore">
+  <descriptors name="$registry.cache.settings">
+    <properties key="prevKnownDetectorClasses" value="com.silabs.ss.platform.internal.api.sdk.core.SDKDetector com.silabs.ss.platform.internal.api.sdk.core.SltSdkDetector"/>
+    <properties key="slt_sdks" value="[\\?\C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p]"/>
+  </descriptors>
+</model:MDescriptors>

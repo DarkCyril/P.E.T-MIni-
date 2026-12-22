@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="ASCII"?>
+<model:MDescriptors xmlns:model="http://www.silabs.com/ss/Studio.ecore">
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Bluetooth LE SDK" description="&lt;pre>Bluetooth LE Software Development Kit&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/bluetooth_le_app/bluetooth_le_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="11.1.2._1324966069"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Bluetooth\ 11.1.2"/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\bluetooth_le_app\bluetooth_le_app_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\bluetooth_le_app\documentation\slBluetooth_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\bluetooth_le_app\bluetooth_le_app_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.bluetooth_le_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Bluetooth Mesh SDK" description="&lt;pre>Bluetooth Mesh Software Development Kit&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/bluetooth_mesh_app/bluetooth_mesh_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="11.0.2._774274997"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Bluetooth\ Mesh\ SDK\ 11.0.2"/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\bluetooth_mesh_app\bluetooth_mesh_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\bluetooth_mesh_app\documentation\slBtMesh_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\bluetooth_mesh_app\bluetooth_mesh_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.bluetooth_mesh_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Silicon Labs Compute Sample Applications" description="&lt;pre>Compute sample applications&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/compute_app/compute_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.0.2._-365727921"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\compute_app\compute_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\compute_app\compute_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.compute_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Connect SDK" description="&lt;pre>Connect Software Development Kit&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/connect_sdk/connect_sdk.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="4.3.2.0_-423736089"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Connect\ SDK\ 4.3.2.0"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.connect_sdk"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Connect SDK Sample Applications" description="&lt;pre>Connect Software Development Kit&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/connect_sdk_sample_app/connect_sdk_sample_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.2.0_-2091134475"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\connect_sdk_sample_app\connect_sdk_sample_app_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\connect_sdk_sample_app\documentation\slConnect_docContent.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.connect_sdk_sample_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="wisun_sdk_app Evaluation" description="&lt;pre>WiSun SDK Sample applications&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_sdk_sample_app/wisun_sdk_sample_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.2._987009013"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_sdk_sample_app\wisun_sdk_sample_app_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_sdk_sample_app\wisun_sdk_sample_app_demos.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_sdk_sample_app\documentation\slWi-SUN_docContent.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.eval.wisun_sdk_sample_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Micrium OS Kernel" description="&lt;pre>SL-MOS-KRNX-000000-P-P1&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/micriumos/platform/micrium_os/micrium-krnx.properties"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="6.0.0._-1891247465"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value="mcu.arm.efm32.pg2[1-9].* mcu.arm.efr32.[pbfmsz]g2[1-9].*"/>
+    <properties key="installedUnit" value="krnx"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\micriumos\platform\micrium_os\micrium-krnx-docs.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.micrium"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Multiprotocol" description="&lt;pre>Multiprotocol Sample Applications&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/multiprotocol_app/multiprotocol_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.1.0_-1736550717"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*host.* .*rm21.* .*efr32m[gr]2.* .*mgm2.* .*simg301.*"/>
+    <properties key="sdk.subLabel" value="Multiprotocol\ 1.1.1.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\multiprotocol_app\multiprotocol_production_templates.xml C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\multiprotocol_app\multiprotocol_experimental_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\multiprotocol_app\multiprotocol_production_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.multiprotocol_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="RAIL SDK" description="&lt;pre>RAIL Software Development Kit&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/rail_sdk/rail_sdk.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="3.1.2._-1309368875"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="RAIL\ SDK\ 3.1.2.0"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.rail_sdk"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Rail SDK Sample Applications" description="&lt;pre>Rail SDK Sample Applications&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/rail_sdk_sample_app/rail_sdk_sample_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.2._-684800199"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\rail_sdk_sample_app\rail_sdk_sample_app_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\rail_sdk_sample_app\rail_sdk_sample_app_demos.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\rail_sdk_sample_app\documentation\slrail_docContent.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.rail_sdk_sample_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="OpenThread SDK" description="&lt;pre>OpenThread stack support for EFR32 devices&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/openthread_app/openthread_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="3.1.2.0_2127919093"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*efr32m[gr]2.* .*mgm2.* .*simg301.*"/>
+    <properties key="sdk.subLabel" value="OpenThread\ 3.1.2.0\ (GitHub-fb274efe6)"/>
+    <properties key="core.boardCompatibility" value=".*"/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\openthread_app\openthread_production_templates.xml"/>
+    <properties key="useGCCUserObjs" value="openthread"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\openthread_app\documentation\slOpenThread_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\openthread_app\openthread_production_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.openthread_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Zigbee components" description="&lt;pre>Zigbee components&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/zigbee/zigbee.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="9.1.2.0_-2016019851"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="zcl.zigbeeTemplateJsonFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zigbee\app\framework\gen-template\gen-templates.json"/>
+    <properties key="zcl.zigbeeZclJsonFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zigbee\app\zcl\zcl-zap.json"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.zigbee"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="EmberZNet SDK" description="&lt;pre>Silicon Labs EmberZNet SDK&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/zigbee_app/zigbee_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="9.1.2.0_-136964811"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.partCompatibility" value=".*host.* .*rm21.* .*efr32m[gr]2.* .*mgm2.* .*simg301.*"/>
+    <properties key="sdk.subLabel" value="EmberZNet\ 9.1.2.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zigbee_app\zigbee_experimental_templates.xml C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zigbee_app\zigbee_production_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zigbee_app\docs\slEmberZNet_docContent.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zigbee_app\zigbee_production_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.stack.zigbee_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="wisun_soc_cli_app" description="&lt;pre>Wi-SUN CLI Application&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_cli_app/wisun_cli_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="2.13.1._-595614857"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_cli_app\wisun_cli_app_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_cli_app\wisun_cli_app_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.wisun_cli_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="wisun_ddp_app" description="&lt;pre>Wi-SUN DDP Application&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_ddp_app/wisun_ddp_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="2.13.1._1735269655"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_ddp_app\wisun_ddp_app_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_ddp_app\wisun_ddp_app_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.wisun_ddp_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="wisun_ncp_app" description="&lt;pre>Wi-SUN NCP Application&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_ncp_app/wisun_ncp_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="2.13.1._-332894963"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_ncp_app\wisun_ncp_app_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_ncp_app\wisun_ncp_app_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.wisun_ncp_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="wisun_rcp_app" description="&lt;pre>Wi-SUN RCP Application&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_rcp_app/wisun_rcp_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="2.13.1._-1952858059"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_rcp_app\wisun_rcp_app_templates.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_rcp_app\wisun_rcp_app_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.wisun_rcp_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Z-Wave CC Configurator" description="&lt;pre>Z-Wave CC Configurator for Z-Wave SDK&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/zwave_cc_configurator/z-wave_cc_configurator.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.2.0_1718414146"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.zwave_cc_configurator"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Z-Wave Sample App" description="&lt;pre>Z-Wave Sample Apps for EFR32 devices&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/zwave_sample_app/zwave_sample_app.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.2.0_1048224565"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.subLabel" value="Z-Wave\ SDK\ 8.1.2.0"/>
+    <properties key="sdk.templatesFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zwave_sample_app\z-wave_application_templates.xml"/>
+    <properties key="sdk.docsFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zwave_sample_app\docs_public\docs.xml"/>
+    <properties key="sdk.demosFile" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\zwave_sample_app\z-wave_application_demos.xml"/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.sdk.zwave_sample_app"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Wi-SUN" description="&lt;pre>Silicon Labs Wi-SUN SDK&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_sdk/wisun_sdk.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="2.13.1._1146813767"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.adapterPacks" value=""/>
+    <properties key="sdk.templatesFile" value=""/>
+    <properties key="sdk.demosFile" value=""/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.stack.wisun"/>
+  </descriptors>
+  <descriptors name="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998" label="Wi-SUN Config Generator" description="&lt;pre>Wi-SUN Configurator tool for generating Wi-SUN stack configurations&lt;/pre>">
+    <properties key="coreSdk.contributingSdk" value="com.silabs.sdk.stack.simplicity_sdk:2026.6.2._15000434562374425998"/>
+    <properties key="core.installationPath" value="file:///C:/Users/fcyri/.silabs/slt/installs/conan/p/simplf21f16a407b39/p/wisun_config_generator/wisun_config_generator.slsdk"/>
+    <properties key="slt.sltInstalled" value="true"/>
+    <properties key="core.version" value="1.1.0._-65259179"/>
+    <properties key="sdk.subPropertyFiles" value=""/>
+    <properties key="sdk.extensionPropertyFiles" value=""/>
+    <properties key="sdk.adapterPacks" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_config_generator\apack.info"/>
+    <properties key="hkconfAdkModels" value="C:\Users\fcyri\.silabs\slt\installs\conan\p\simplf21f16a407b39\p\wisun_config_generator"/>
+    <properties key="sdk.templatesFile" value=""/>
+    <properties key="sdk.demosFile" value=""/>
+    <properties key="core.builtin" value="true"/>
+    <properties key="core.hidden" value="true"/>
+    <properties key="signature_trust.requiresTrust" value="false"/>
+    <properties key="core.detected" value="true"/>
+    <properties key="registry.providingDetector" value="com.silabs.ss.platform.internal.api.sdk.core.protocol.SDKProtocolDetector"/>
+    <properties key="CACHED_ID_STRING" value="com.silabs.tool.wisun_config_generator"/>
+  </descriptors>
+</model:MDescriptors>

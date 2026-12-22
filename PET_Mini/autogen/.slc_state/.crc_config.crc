@@ -1,0 +1,8 @@
+#CRC Codes for initially generated config files -- do not modify!
+sl_clock_manager_oscillator_config.h=638743483
+sl_clock_manager_tree_config.h=-2094379147
+sl_core_config.h=-1155159984
+sl_device_init_dcdc_config.h=1704971313
+sl_device_init_emu_config.h=1253289061
+sl_memory_manager_region_config.h=2120692875
+sl_sleeptimer_config.h=-1567116306

@@ -1,0 +1,4 @@
+C:/Users/fcyri/SimplicityStudio/v6_workspace/PET_Mini/cmake_gcc/build/CMakeFiles/slc.dir
+C:/Users/fcyri/SimplicityStudio/v6_workspace/PET_Mini/cmake_gcc/build/CMakeFiles/PET_Mini.dir
+C:/Users/fcyri/SimplicityStudio/v6_workspace/PET_Mini/cmake_gcc/build/CMakeFiles/edit_cache.dir
+C:/Users/fcyri/SimplicityStudio/v6_workspace/PET_Mini/cmake_gcc/build/CMakeFiles/rebuild_cache.dir
