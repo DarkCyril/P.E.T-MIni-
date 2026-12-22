@@ -1,2 +1,5 @@
 /.metadata/
 /PET_Mini/cmake_gcc/build/
+
+/.vscode/settings.json
+
