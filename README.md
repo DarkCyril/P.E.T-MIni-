@@ -221,7 +221,7 @@ A reproducible SDK build requires the source files, the working project's `.slcp
 - [Silicon Labs TIMER API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/timer)
 - [EFR32xG24 Wireless SoC Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efr32xg24-rm.pdf)
 - [Adafruit GFX Graphics Library](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-gfx-graphics-library.pdf)
-- [Adafruit-ST7735-Librar](https://github.com/adafruit/Adafruit-ST7735-Library/blob/master/Adafruit_ST7789.h)
+- [Adafruit-ST7735-Library](https://github.com/adafruit/Adafruit-ST7735-Library/blob/master/Adafruit_ST7789.h)
 
 The display module is marked **ST7789**; its exact controller suffix has not been confirmed. The ST7789V datasheet is used as a reference for commands, timing, and pixel formats.
 
