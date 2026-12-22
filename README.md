@@ -9,14 +9,17 @@ Development currently focuses on validating individual hardware components and b
 | Component | Progress |
 | --- | --- |
 | GPIO input validation | Arduino GPIO tester for D0–D10 implemented and tested on hardware |
-| Display validation | ST7789 SPI display tested using Arduino and Adafruit graphics libraries |
+| Display validation | 240 × 240 ST7789 tested on hardware; cyan “Hello” displayed using Adafruit libraries and hardware SPI |
 | SDK GPIO output | External LED controlled through direct GPIO register access |
 | SDK timer configuration | TIMER0 configured using Silicon Labs EMLIB and tested on hardware |
 | Overflow handling | Timer overflow flags polled, checked with bit masking, and cleared after handling |
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
+| ST7789 SDK driver | Planned; will use Silicon Labs SPI APIs |
+| Application FSM | Planned |
+| FreeRTOS integration | Planned after the SPI/display driver and initial FSM are working |
 | Integrated virtual pet firmware | Planned |
 
-Further development will explore button handling, display communication through the Silicon Labs SDK, application state machines, interrupt-driven I/O, power management, and SWD debugging. VS Code remains a planned environment for continued SDK development.
+Further development will explore button handling, display communication through the Silicon Labs SDK, application state machines, interrupt-driven I/O, power management, and SWD debugging. SDK development is now carried out in VS Code with the Silicon Labs extension. Git is used locally to track changes and push updates to GitHub.
 
 ## Engineering Workflow
 
@@ -32,9 +35,10 @@ Individual tests establish working components before they are integrated into P.
 
 | Path | Purpose | Status |
 | --- | --- | --- |
-| `Testbench/` | Arduino programs for hardware validation | Current |
-| `Math/` | Timer calculations and supporting engineering notes | Current |
-| `firmware/` | Planned location for integrated Silicon Labs SDK application firmware | Planned |
+| [`Testbench/`](Testbench/) | Arduino programs for hardware validation | Current |
+| [`Testbench/Display/`](Testbench/Display/) | Working Arduino ST7789 screen test | Current |
+| [`PET_Mini/`](PET_Mini/) | Silicon Labs SDK project, source, and configuration | Current |
+| [`Math/`](Math/) | Timer calculations and supporting engineering notes | Current |
 | `hardware/` | Pin mappings, wiring diagrams, and schematics | Planned |
 | `README.md` | Project overview, test instructions, and wiring | Current |
 
@@ -94,10 +98,8 @@ For an up-counter, the number of ticks per overflow is `TOP + 1` because countin
 Counter tick frequency = timer input clock / prescaler
                        = 80,000,000 / 16
                        = 5,000,000 Hz
-
 Time per tick = 1 / 5,000,000
               = 0.2 microseconds
-
 Overflow interval = prescaler × (TOP + 1) / timer input clock
                   = 16 × (2,499,999 + 1) / 80,000,000
                   = 0.5 seconds
@@ -168,7 +170,9 @@ D0: 1
 
 The display is a **1.3-inch, 240 × 240 IPS TFT module** with an **ST7789 controller** and a **7-pin SPI interface**. The board is marked `JMD-PS130-V2.0`.
 
-Initial Arduino tests displayed solid colors, text, and graphics. These tests provide a reference for learning how the controller receives commands and pixel data.
+Initial Arduino tests displayed solid colors, text, and graphics. The current Hello sketch fills the display black and prints cyan text at the top-left corner using text size 2. Drawing is performed once in `setup()`; the display retains the image while `loop()` is empty.
+
+These tests provide a working hardware reference before implementing the ST7789 command and pixel-transfer layer in the Silicon Labs SDK.
 
 ### Wiring
 
@@ -200,6 +204,44 @@ Install these through Arduino Library Manager, including their required dependen
 - **Adafruit GFX Library**
 - **Adafruit ST7735 and ST7789 Library**
 
+### Run the Arduino display test
+
+1. Install the Silicon Labs board package in Arduino IDE and select the XIAO MG24 board option matching the hardware.
+2. Install the Adafruit libraries listed above and their dependencies.
+3. Open the `.ino` sketch under [`Testbench/Display/`](Testbench/Display/). Its containing folder should have the same name as the sketch.
+4. Connect the display using the wiring table and select the board's serial port.
+5. Compile and upload. The expected output is cyan “Hello” on a black background.
+
+Exact tested board-package and Adafruit library versions still need to be recorded.
+
+### Working SPI configuration
+
+The working sketch uses the three-argument hardware SPI constructor:
+
+```cpp
+Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_RST);
+```
+
+`TFT_CS` is `-1` because this module has no exposed chip-select pin. DC is D3 and reset is D2. Clock and MOSI use the board's default hardware SPI pins, wired to D8 and D10 respectively.
+
+The screen is initialized with:
+
+```cpp
+display.init(240, 240);
+```
+
+The display library configures communication internally. The sketch does not need a separate `SPI.begin()` call for this default hardware SPI setup.
+
+### Software SPI observation
+
+Changing only the constructor to the five-argument software SPI form compiled successfully but left the screen black in the tested setup:
+
+```cpp
+Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_SDA, TFT_SCL, TFT_RST);
+```
+
+The wiring and initialization call were unchanged. The cause has not been established. This observation does not establish that software SPI is generally unsupported on the MG24. Hardware SPI remains the working reference for this test.
+
 ## SDK Project Setup
 
 The timer application uses:
@@ -210,7 +252,48 @@ The timer application uses:
 
 The surrounding application framework calls `app_init()` during startup and `app_process_action()` repeatedly.
 
-A reproducible SDK build requires the source files, the working project's `.slcp` file, its configuration directory, and any required startup, linker, and generated files. Exact IDE, SDK, compiler, and programming method details still need to be recorded.
+The SDK project is in [`PET_Mini/`](PET_Mini/), including `app.c`, `app.h`, `main.c`, `PET_Mini.slcp`, `PET_Mini.pintool`, and `config/`. Open the project through the Silicon Labs tools in VS Code and use an SDK/toolchain compatible with the project configuration.
+
+A reproducible SDK build requires the source, project configuration, matching SDK/toolchain, and the required generated startup and linker support. The repository currently also contains local workspace metadata and generated build outputs. Some settings and generated files contain absolute paths from the development computer, so cloning alone is not yet a verified build procedure for another computer. Regeneration or path adjustment may be needed.
+
+Exact tested tool versions, project-generation steps, and programming instructions still need to be documented and verified using a fresh clone.
+
+## Next Development Steps
+
+1. Configure hardware SPI using Silicon Labs APIs and verify byte transmission.
+2. Implement a small ST7789 driver: command/data transfers, reset and initialization, address windows, and RGB565 pixel writes.
+3. Use an application FSM to organize pet behavior and input handling.
+4. Introduce FreeRTOS once the initial driver and application behavior are working. The FSM can remain inside the task-based application.
+5. Add sensors, filtering measurements, and power-management validation as the hardware is integrated.
+
+Arduino remains a hardware-validation reference. The Silicon Labs SDK is the main firmware development environment. SPI peripheral support will use vendor APIs; a full graphics library is outside the initial driver scope.
+
+## Git Workflow
+
+Clone the repository once:
+
+```bash
+git clone https://github.com/DarkCyril/P.E.T-MIni-.git
+cd P.E.T-MIni-
+```
+
+From a clean working tree on the local branch tracking `origin/main`, download updates with:
+
+```bash
+git pull --ff-only
+```
+
+For local development, save your changes and stage only the intended files. For example, when updating the display test:
+
+```bash
+git status
+git add -A -- Testbench/Display
+git diff --cached
+git commit -m "Update ST7789 display test"
+git push
+```
+
+Run these commands from the repository root. In the current development workspace, that root is `v6_workspace`. A fresh clone uses the folder created by `git clone`. Use `pwd` to check the terminal's current directory and `git status` to check the active branch and pending changes. Git transfers files and history; it does not install the board package, SDK, toolchain, or Arduino libraries.
 
 ## Datasheets and References
 
