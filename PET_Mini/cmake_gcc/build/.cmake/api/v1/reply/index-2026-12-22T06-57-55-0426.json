@@ -8,34 +8,34 @@
 		},
 		"paths" : 
 		{
-			"cmake" : "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
-			"cpack" : "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cpack.exe",
-			"ctest" : "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/ctest.exe",
-			"root" : "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31"
+			"cmake" : "C:/Users/fcyri/.silabs/slt/installs/conan/p/cmakefa35ab0687064/p/bin/cmake.exe",
+			"cpack" : "C:/Users/fcyri/.silabs/slt/installs/conan/p/cmakefa35ab0687064/p/bin/cpack.exe",
+			"ctest" : "C:/Users/fcyri/.silabs/slt/installs/conan/p/cmakefa35ab0687064/p/bin/ctest.exe",
+			"root" : "C:/Users/fcyri/.silabs/slt/installs/conan/p/cmakefa35ab0687064/p/share/cmake-3.30"
 		},
 		"version" : 
 		{
 			"isDirty" : false,
 			"major" : 3,
-			"minor" : 31,
-			"patch" : 6,
-			"string" : "3.31.6-msvc6",
-			"suffix" : "msvc6"
+			"minor" : 30,
+			"patch" : 2,
+			"string" : "3.30.2",
+			"suffix" : ""
 		}
 	},
 	"objects" : 
 	[
 		{
-			"jsonFile" : "codemodel-v2-62da140c3535a6cadad9.json",
+			"jsonFile" : "codemodel-v2-681505d154cd0bfb80d7.json",
 			"kind" : "codemodel",
 			"version" : 
 			{
 				"major" : 2,
-				"minor" : 8
+				"minor" : 7
 			}
 		},
 		{
-			"jsonFile" : "cache-v2-afb71dc5d5d663bc7ba2.json",
+			"jsonFile" : "cache-v2-590694c5c04c2be59abc.json",
 			"kind" : "cache",
 			"version" : 
 			{
@@ -44,7 +44,7 @@
 			}
 		},
 		{
-			"jsonFile" : "cmakeFiles-v1-2d6111df839d298d18c6.json",
+			"jsonFile" : "cmakeFiles-v1-68f2acaad5b1f81cce69.json",
 			"kind" : "cmakeFiles",
 			"version" : 
 			{
@@ -90,7 +90,7 @@
 				"responses" : 
 				[
 					{
-						"jsonFile" : "cache-v2-afb71dc5d5d663bc7ba2.json",
+						"jsonFile" : "cache-v2-590694c5c04c2be59abc.json",
 						"kind" : "cache",
 						"version" : 
 						{
@@ -99,12 +99,12 @@
 						}
 					},
 					{
-						"jsonFile" : "codemodel-v2-62da140c3535a6cadad9.json",
+						"jsonFile" : "codemodel-v2-681505d154cd0bfb80d7.json",
 						"kind" : "codemodel",
 						"version" : 
 						{
 							"major" : 2,
-							"minor" : 8
+							"minor" : 7
 						}
 					},
 					{
@@ -117,7 +117,7 @@
 						}
 					},
 					{
-						"jsonFile" : "cmakeFiles-v1-2d6111df839d298d18c6.json",
+						"jsonFile" : "cmakeFiles-v1-68f2acaad5b1f81cce69.json",
 						"kind" : "cmakeFiles",
 						"version" : 
 						{
