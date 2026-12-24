@@ -35,7 +35,7 @@ Individual tests establish working components before they are integrated into P.
 
 | Path | Purpose | Status |
 | --- | --- | --- |
-| [`Testbench/`](Testbench/) | Arduino programs for hardware validation | Current |
+| [`Testbench/`](Testbench/) | Arduino and SDK programs for hardware validation | Current |
 | [`Testbench/Display/`](Testbench/Display/) | Working Arduino ST7789 screen test | Current |
 | [`PET_Mini/`](PET_Mini/) | Silicon Labs SDK project, source, and configuration | Current |
 | [`Math/`](Math/) | Timer calculations and supporting engineering notes | Current |
@@ -303,17 +303,17 @@ The wiring and initialization call were unchanged. The cause has not been establ
 
 ## SDK Project Setup
 
-The timer application uses:
+The SDK project is in [`PET_Mini/`](PET_Mini/), including `app.c`, `app.h`, `main.c`, the ST7789 driver (`st7789.c` and `st7789.h`), `PET_Mini.slcp`, `PET_Mini.pintool`, and `config/`. Open the project through the Silicon Labs tools in VS Code and use an SDK/toolchain compatible with the project configuration.
+
+The application framework calls `app_init()` during startup and `app_process_action()` repeatedly.
+
+The TIMER0 LED demo is kept separately in [`Testbench/TIMER0_LED/test.c`](Testbench/TIMER0_LED/test.c). To run it, temporarily replace the contents of `PET_Mini/app.c` with `test.c`, then build and flash. Restore `app.c` afterward.
+
+The demo and display driver use:
 
 - `em_cmu.h` for peripheral clocks and clock frequency queries
-
 - `em_gpio.h` for GPIO mode configuration
-
 - `em_timer.h` for timer configuration and event flags
-
-The surrounding application framework calls `app_init()` during startup and `app_process_action()` repeatedly.
-
-The SDK project is in [`PET_Mini/`](PET_Mini/), including `app.c`, `app.h`, `main.c`, `PET_Mini.slcp`, `PET_Mini.pintool`, and `config/`. Open the project through the Silicon Labs tools in VS Code and use an SDK/toolchain compatible with the project configuration.
 
 A reproducible SDK build requires the source, project configuration, matching SDK/toolchain, and the required generated startup and linker support. Some generated files, such as `cmake_gcc/PET_Mini.cmake`, contain absolute paths from the development computer, so cloning alone is not yet a verified build procedure for another computer. Regeneration or path adjustment may be needed.
 
@@ -323,80 +323,3 @@ Exact tested tool versions, project-generation steps, and programming instructio
 
 1. Build and validate the ST7789 reset routine; verify TIMER1 clock settings and measure the reset pulse and recovery interval.
 
-2. Configure hardware SPI using Silicon Labs APIs, verify byte transmission, and extend the driver with command/data transfers, initialization, address windows, and RGB565 pixel writes.
-
-3. Use an application FSM to organize pet behavior and input handling.
-
-4. Introduce FreeRTOS once the initial driver and application behavior are working. The FSM can remain inside the task-based application.
-
-5. Add sensors, filtering measurements, and power-management validation as the hardware is integrated.
-
-Arduino remains a hardware-validation reference. The Silicon Labs SDK is the main firmware development environment. SPI peripheral support will use vendor APIs; a full graphics library is outside the initial driver scope.
-
-## Git Workflow
-
-Clone the repository once:
-
-```bash
-
-git clone https://github.com/DarkCyril/P.E.T-MIni-.git
-cd P.E.T-MIni-
-
-```
-
-From a clean working tree on the local branch tracking `origin/main`, download updates with:
-
-```bash
-
-git pull --ff-only
-
-```
-
-For local development, save your changes and stage only the intended files. For example, when updating the display test:
-
-```bash
-
-git status
-git add -A -- Testbench/Display
-git diff --cached
-git commit -m "Update ST7789 display test"
-git push
-
-```
-
-Run these commands from the repository root. In the current development workspace, that root is `v6_workspace`. A fresh clone uses the folder created by `git clone`. Use `pwd` to check the terminal's current directory and `git status` to check the active branch and pending changes. Git transfers files and history; it does not install the board package, SDK, toolchain, or Arduino libraries.
-
-## Datasheets and References
-
-- [ST7789V Controller Datasheet — PDF](https://dl.espressif.com/dl/schematics/ST7789V_SPEC_V1.0.pdf)
-
-- [Seeed Studio XIAO MG24 / MG24 Sense Documentation](https://wiki.seeedstudio.com/xiao_mg24_getting_started/)
-
-- [Silicon Labs EFR32xG24 EMLIB API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/)
-
-- [Silicon Labs TIMER API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/timer)
-
-- [EFR32xG24 Wireless SoC Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efr32xg24-rm.pdf)
-
-- [Adafruit GFX Graphics Library](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-gfx-graphics-library.pdf)
-
-The display module is marked **ST7789**; its exact controller suffix has not been confirmed. The ST7789V datasheet is used as a reference for commands, timing, and pixel formats.
-
-### Useful Display Datasheet Sections
-
-Page numbers refer to the printed pages in Version 1.0.
-
-| Topic | Section | Page |
-| --- | --- | --- |
-| Reset timing and recovery notes | 7.4.5 | 46–47 |
-| Serial interface and pin descriptions | 8.4 | 53 |
-| Four-line serial protocol | 8.4.5 | 58 |
-| RGB565 pixel data over the four-line serial interface | 8.8.42 | 103 |
-| Display data RAM | 8.11 | 119 |
-| Address control | 8.12 | 121 |
-
-## Credits
-
-Peripheral configuration uses Silicon Labs EMLIB. Initial display validation uses Adafruit graphics and display libraries.
-
-Retain the original Silicon Labs and third-party license notices in the corresponding source files.
