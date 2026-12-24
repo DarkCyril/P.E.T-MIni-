@@ -14,7 +14,7 @@ Development currently focuses on validating individual hardware components and b
 | SDK timer configuration | TIMER0 configured using Silicon Labs EMLIB and tested on hardware |
 | Overflow handling | Timer overflow flags polled, checked with bit masking, and cleared after handling |
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
-| ST7789 SDK driver | Planned; will use Silicon Labs SPI APIs |
+| ST7789 SDK driver | In progress: hardware reset routine written using GPIO and one-shot TIMER1 waits; build and hardware timing validation pending |
 | Application FSM | Planned |
 | FreeRTOS integration | Planned after the SPI/display driver and initial FSM are working |
 | Integrated virtual pet firmware | Planned |
@@ -67,19 +67,26 @@ Silicon Labs EMLIB handles timer configuration. The LED output is toggled throug
 The application:
 
 1. Enables the GPIO and TIMER0 clocks.
+
 2. Sets TOP using `TIMER_TopSet()`.
+
 3. Sets the prescaler to divide by 16 in the timer configuration.
+
 4. Applies the configuration using `TIMER_Init()`. The default configuration starts the counter.
+
 5. Calls `TIMER_Enable()` to enable TIMER0.
+
 6. Configures PC0 as a push-pull output, initially LOW, and prepares the pin mask.
 
 ### Overflow Handling
 
 ```c
+
 if (TIMER_IntGet(TIMER0) & TIMER_IF_OF) {
-    *PORTC_DOUT ^= mask;
-    TIMER_IntClear(TIMER0, TIMER_IF_OF);
+    *PORTC_DOUT ^= mask;
+    TIMER_IntClear(TIMER0, TIMER_IF_OF);
 }
+
 ```
 
 The overflow flag records that the counter wrapped around. Bitwise AND checks that specific flag even if other event flags are also set.
@@ -93,21 +100,26 @@ This implementation polls the event flags; it does not use a timer interrupt han
 For an up-counter, the number of ticks per overflow is `TOP + 1` because counting includes zero.
 
 ```text
+
 Counter tick frequency = timer input clock / prescaler
-                       = 80,000,000 / 16
-                       = 5,000,000 Hz
+                       = 80,000,000 / 16
+                       = 5,000,000 Hz
 Time per tick = 1 / 5,000,000
-              = 0.2 microseconds
+              = 0.2 microseconds
 Overflow interval = prescaler × (TOP + 1) / timer input clock
-                  = 16 × (2,499,999 + 1) / 80,000,000
-                  = 0.5 seconds
+                  = 16 × (2,499,999 + 1) / 80,000,000
+                  = 0.5 seconds
+
 ```
 
 One overflow causes one LED toggle:
 
 - **On:** 0.5 seconds
+
 - **Off:** 0.5 seconds
+
 - **Complete on/off cycle:** 1 second
+
 - **Blink frequency:** 1 Hz
 
 With the same TOP and a divide-by-1024 prescaler, the calculated interval becomes **32 seconds per toggle**, or **64 seconds per complete cycle**.
@@ -115,7 +127,9 @@ With the same TOP and a divide-by-1024 prescaler, the calculated interval become
 The application reads the configured timer clock using:
 
 ```c
+
 viewer_freq = CMU_ClockFreqGet(cmuClock_TIMER0);
+
 ```
 
 The calculations assume this reports `80000000` Hz. The application enables the peripheral clocks but relies on the surrounding project's clock configuration.
@@ -147,9 +161,13 @@ The Arduino tester configures **D0–D10 as digital inputs with internal pull-up
 ### Usage
 
 1. Open the GPIO tester sketch in [`Testbench/gpiotest/`](Testbench/gpiotest/) using Arduino IDE.
+
 2. Select the appropriate XIAO MG24 Sense board and COM port.
+
 3. Upload the sketch and open Serial Monitor at **115200 baud**.
+
 4. Connect a jumper between **GND and one D pin at a time** on the same board.
+
 5. Disconnect the jumper to observe the input return HIGH.
 
 A pin connected to GND should read **LOW (0)**. With the jumper disconnected, its internal pull-up should return the reading to **HIGH (1)**.
@@ -159,9 +177,11 @@ Run this test separately from the timer demo. Disconnect the external LED and di
 ### Example Output
 
 ```text
+
 =========XIAO's GPIO Tester is Ready to Run==========
 D0: 0
 D0: 1
+
 ```
 
 ## ST7789 Display
@@ -171,6 +191,29 @@ The display is a **1.3-inch, 240 × 240 IPS TFT module** with an **ST7789 contro
 Initial Arduino tests displayed solid colors, text, and graphics. The current Hello sketch fills the display black and prints cyan “Hello, World!” at the top-left corner using text size 4. Drawing is performed once in `setup()`; the display retains the image while `loop()` is empty.
 
 These tests provide a working hardware reference before implementing the ST7789 command and pixel-transfer layer in the Silicon Labs SDK.
+
+### SDK Driver Progress: Hardware Reset
+
+A custom C driver is being developed in `PET_Mini/st7789.c`, with its public function declaration in `PET_Mini/st7789.h`. The current `st7789_reset(void)` routine implements a blocking hardware-reset sequence using Silicon Labs EMLIB.
+
+1. Enable the TIMER1 peripheral clock.
+2. Configure TIMER1 for one-shot operation, initially stopped.
+3. Drive display RES LOW through PC1 / D1.
+4. Clear the overflow flag, set the short-wait TOP, and start TIMER1.
+5. Poll `TIMER_IF_OF`, then release RES HIGH.
+6. Clear the previous overflow, set the counter to zero, apply the recovery TOP, and restart TIMER1.
+7. Poll overflow again before returning.
+
+| Setting | Current value | Intended timing at 80 MHz / divide-by-1 |
+| --- | --- | --- |
+| Reset pulse TOP | 1,000 | Approximately 12.5 microseconds |
+| Recovery TOP | 9,600,000 | Approximately 120 milliseconds |
+
+These are calculated targets, not measured timings. The actual TIMER1 clock, prescaler, counting behavior, GPIO clock availability, and build integration still need verification. The polling loops block the caller and currently have no fault timeout. TIMER1 must be available exclusively during this routine.
+
+The ST7789V reference specifies a minimum 10-microsecond reset LOW pulse. This implementation targets a longer pulse for margin and uses a conservative 120-millisecond wait after releasing reset, covering the documented restriction before a Sleep Out command. Sleep In and Sleep Out describe the display controller's state independently of the MCU's power mode.
+
+This routine has not yet been verified on hardware. SPI command/data transfers, display initialization, address windows, and pixel writes remain to be implemented. The Arduino display test remains the working hardware reference.
 
 ### Wiring
 
@@ -187,12 +230,19 @@ These tests provide a working hardware reference before implementing the ST7789 
 ### Wiring Notes
 
 - Use **3.3 V power and logic** for this setup.
+
 - Both VCC and BLK connect to the XIAO's **3V3** supply. This keeps the backlight on while powered.
+
 - **BLK means backlight**, not ground.
+
 - On this display, **SCL and SDA carry SPI signals**.
+
 - This module has no exposed CS or MISO pin; neither is wired.
+
 - Signal wire colors are project conventions, not a universal standard.
+
 - Follow the labels printed on the display board.
+
 - Disconnect USB and any battery before changing connections.
 
 ### Libraries Used for Initial Validation
@@ -200,14 +250,19 @@ These tests provide a working hardware reference before implementing the ST7789 
 Install these through Arduino Library Manager, including their required dependencies:
 
 - **Adafruit GFX Library**
+
 - **Adafruit ST7735 and ST7789 Library**
 
 ### Run the Arduino display test
 
 1. Install the Silicon Labs board package in Arduino IDE and select the XIAO MG24 board option matching the hardware.
+
 2. Install the Adafruit libraries listed above and their dependencies.
+
 3. Open the `.ino` sketch under [`Testbench/Display/`](Testbench/Display/). Its containing folder should have the same name as the sketch.
+
 4. Connect the display using the wiring table and select the board's serial port.
+
 5. Compile and upload. The expected output is cyan “Hello, World!” on a black background.
 
 Exact tested board-package and Adafruit library versions still need to be recorded.
@@ -217,7 +272,9 @@ Exact tested board-package and Adafruit library versions still need to be record
 The working sketch uses the three-argument hardware SPI constructor:
 
 ```cpp
+
 Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_RST);
+
 ```
 
 `TFT_CS` is `-1` because this module has no exposed chip-select pin. DC is D0 and reset is D1. Clock and MOSI use the board's default hardware SPI pins, wired to D8 and D10 respectively.
@@ -225,7 +282,9 @@ Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_RST);
 The screen is initialized with:
 
 ```cpp
+
 display.init(240, 240, SPI_MODE3);
+
 ```
 
 The display library configures communication internally. The sketch does not need a separate `SPI.begin()` call for this default hardware SPI setup.
@@ -235,7 +294,9 @@ The display library configures communication internally. The sketch does not nee
 Changing only the constructor to the five-argument software SPI form compiled successfully but left the screen black in the tested setup:
 
 ```cpp
+
 Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_SDA, TFT_SCL, TFT_RST);
+
 ```
 
 The wiring and initialization call were unchanged. The cause has not been established. This observation does not establish that software SPI is generally unsupported on the MG24. Hardware SPI remains the working reference for this test.
@@ -245,7 +306,9 @@ The wiring and initialization call were unchanged. The cause has not been establ
 The timer application uses:
 
 - `em_cmu.h` for peripheral clocks and clock frequency queries
+
 - `em_gpio.h` for GPIO mode configuration
+
 - `em_timer.h` for timer configuration and event flags
 
 The surrounding application framework calls `app_init()` during startup and `app_process_action()` repeatedly.
@@ -258,10 +321,14 @@ Exact tested tool versions, project-generation steps, and programming instructio
 
 ## Next Development Steps
 
-1. Configure hardware SPI using Silicon Labs APIs and verify byte transmission.
-2. Implement a small ST7789 driver: command/data transfers, reset and initialization, address windows, and RGB565 pixel writes.
+1. Build and validate the ST7789 reset routine; verify TIMER1 clock settings and measure the reset pulse and recovery interval.
+
+2. Configure hardware SPI using Silicon Labs APIs, verify byte transmission, and extend the driver with command/data transfers, initialization, address windows, and RGB565 pixel writes.
+
 3. Use an application FSM to organize pet behavior and input handling.
+
 4. Introduce FreeRTOS once the initial driver and application behavior are working. The FSM can remain inside the task-based application.
+
 5. Add sensors, filtering measurements, and power-management validation as the hardware is integrated.
 
 Arduino remains a hardware-validation reference. The Silicon Labs SDK is the main firmware development environment. SPI peripheral support will use vendor APIs; a full graphics library is outside the initial driver scope.
@@ -271,24 +338,30 @@ Arduino remains a hardware-validation reference. The Silicon Labs SDK is the mai
 Clone the repository once:
 
 ```bash
+
 git clone https://github.com/DarkCyril/P.E.T-MIni-.git
 cd P.E.T-MIni-
+
 ```
 
 From a clean working tree on the local branch tracking `origin/main`, download updates with:
 
 ```bash
+
 git pull --ff-only
+
 ```
 
 For local development, save your changes and stage only the intended files. For example, when updating the display test:
 
 ```bash
+
 git status
 git add -A -- Testbench/Display
 git diff --cached
 git commit -m "Update ST7789 display test"
 git push
+
 ```
 
 Run these commands from the repository root. In the current development workspace, that root is `v6_workspace`. A fresh clone uses the folder created by `git clone`. Use `pwd` to check the terminal's current directory and `git status` to check the active branch and pending changes. Git transfers files and history; it does not install the board package, SDK, toolchain, or Arduino libraries.
@@ -296,13 +369,16 @@ Run these commands from the repository root. In the current development workspac
 ## Datasheets and References
 
 - [ST7789V Controller Datasheet — PDF](https://dl.espressif.com/dl/schematics/ST7789V_SPEC_V1.0.pdf)
+
 - [Seeed Studio XIAO MG24 / MG24 Sense Documentation](https://wiki.seeedstudio.com/xiao_mg24_getting_started/)
-- [Adafruit ST7735 and ST7789 Library Source](https://github.com/adafruit/Adafruit-ST7735-Library)
+
 - [Silicon Labs EFR32xG24 EMLIB API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/)
+
 - [Silicon Labs TIMER API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/timer)
+
 - [EFR32xG24 Wireless SoC Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efr32xg24-rm.pdf)
+
 - [Adafruit GFX Graphics Library](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-gfx-graphics-library.pdf)
-- [Adafruit ST7789 Header](https://github.com/adafruit/Adafruit-ST7735-Library/blob/master/Adafruit_ST7789.h)
 
 The display module is marked **ST7789**; its exact controller suffix has not been confirmed. The ST7789V datasheet is used as a reference for commands, timing, and pixel formats.
 
@@ -312,6 +388,7 @@ Page numbers refer to the printed pages in Version 1.0.
 
 | Topic | Section | Page |
 | --- | --- | --- |
+| Reset timing and recovery notes | 7.4.5 | 46–47 |
 | Serial interface and pin descriptions | 8.4 | 53 |
 | Four-line serial protocol | 8.4.5 | 58 |
 | RGB565 pixel data over the four-line serial interface | 8.8.42 | 103 |
