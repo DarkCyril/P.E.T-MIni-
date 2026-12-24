@@ -21,6 +21,7 @@ void st7789_reset(void)
 {
     // Supply TIMER1's peripheral clock without starting its counter.
     CMU_ClockEnable(cmuClock_TIMER1, true);
+    CMU_ClockEnable(cmuClock_GPIO, true);
 
     // Load defaults, then configure a single counting cycle.
     st7789_timer_config = (TIMER_Init_TypeDef)TIMER_INIT_DEFAULT;
