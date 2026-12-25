@@ -47,6 +47,8 @@ void st7789_reset(void)
     while (!(TIMER_IntGet(TIMER1) & TIMER_IF_OF)) {
     }
 
+    TIMER_Enable(TIMER1, false);
+
     // Release reset HIGH. Display recovery begins at this edge.
     GPIO_PinModeSet(ST7789_RESET_PORT,
                     ST7789_RESET_PIN,
@@ -64,4 +66,5 @@ void st7789_reset(void)
     // Allow recovery before returning to the caller.
     while (!(TIMER_IntGet(TIMER1) & TIMER_IF_OF)) {
     }
+
 }
