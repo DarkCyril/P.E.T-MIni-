@@ -7,27 +7,16 @@ Development currently focuses on validating individual hardware components and b
 ## Development Status
 
 | Component | Progress |
-
 | --- | --- |
-
 | GPIO input validation | Arduino GPIO tester for D0–D10 implemented and tested on hardware |
-
 | Display validation | 240 × 240 ST7789 tested on hardware; cyan “Hello, World!” displayed using Adafruit libraries and hardware SPI |
-
 | SDK GPIO output | External LED controlled through direct GPIO register access |
-
 | SDK timer configuration | TIMER0 configured using Silicon Labs EMLIB and tested on hardware |
-
 | Overflow handling | Timer overflow flags polled, checked with bit masking, and cleared after handling |
-
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
-
 | ST7789 SDK driver | Hardware reset routine exercised on hardware; reset and recovery behavior captured with a logic analyzer; SPI transfers pending |
-
 | Application FSM | Planned |
-
 | FreeRTOS integration | Planned after the SPI/display driver and initial FSM are working |
-
 | Integrated virtual pet firmware | Planned |
 
 Further development will explore button handling, display communication through the Silicon Labs SDK, application state machines, interrupt-driven I/O, power management, and SWD debugging. SDK development is now carried out in VS Code with the Silicon Labs extension. Git is used locally to track changes and push updates to GitHub.
@@ -45,20 +34,13 @@ Individual tests establish working components before they are integrated into P.
 ## Repository Organization
 
 | Path | Purpose | Status |
-
 | --- | --- | --- |
-
 | [`Testbench/`](Testbench/) | Arduino and SDK programs for hardware validation | Current |
-
 | [`Testbench/Display/`](Testbench/Display/) | Working Arduino ST7789 screen test | Current |
-
 | [`PET_Mini/`](PET_Mini/) | Silicon Labs SDK project, source, and configuration | Current |
-
 | [`Math/`](Math/) | Timer calculations and supporting engineering notes | Current |
-
 | [`docs/images/`](docs/images/) | Logic analyzer screenshots supporting hardware validation | Current |
 | `hardware/` | Pin mappings, wiring diagrams, and schematics | Planned |
-
 | `README.md` | Project overview, test instructions, and wiring | Current |
 
 ## TIMER0 LED Blink
@@ -70,25 +52,15 @@ Silicon Labs EMLIB handles timer configuration. The LED output is toggled throug
 ### Configuration
 
 | Parameter | Value |
-
 | --- | --- |
-
 | Timer | TIMER0 |
-
 | Counting mode | Up-counting |
-
 | Timer input clock used in calculations | 80 MHz |
-
 | Prescaler | Divide by 16 |
-
 | TOP | 2,499,999 |
-
 | Event | Overflow (`TIMER_IF_OF`) |
-
 | Event handling | Software polling |
-
 | LED output | PC0 / D0 |
-
 | Initial output state | LOW |
 
 ### Initialization
@@ -110,15 +82,10 @@ The application:
 ### Overflow Handling
 
 ```c
-
 if (TIMER_IntGet(TIMER0) & TIMER_IF_OF) {
-
-    *PORTC_DOUT ^= mask;
-
-    TIMER_IntClear(TIMER0, TIMER_IF_OF);
-
+    *PORTC_DOUT ^= mask;
+    TIMER_IntClear(TIMER0, TIMER_IF_OF);
 }
-
 ```
 
 The overflow flag records that the counter wrapped around. Bitwise AND checks that specific flag even if other event flags are also set.
@@ -132,23 +99,14 @@ This implementation polls the event flags; it does not use a timer interrupt han
 For an up-counter, the number of ticks per overflow is `TOP + 1` because counting includes zero.
 
 ```text
-
 Counter tick frequency = timer input clock / prescaler
-
-                       = 80,000,000 / 16
-
-                       = 5,000,000 Hz
-
+                       = 80,000,000 / 16
+                       = 5,000,000 Hz
 Time per tick = 1 / 5,000,000
-
-              = 0.2 microseconds
-
+              = 0.2 microseconds
 Overflow interval = prescaler × (TOP + 1) / timer input clock
-
-                  = 16 × (2,499,999 + 1) / 80,000,000
-
-                  = 0.5 seconds
-
+                  = 16 × (2,499,999 + 1) / 80,000,000
+                  = 0.5 seconds
 ```
 
 One overflow causes one LED toggle:
@@ -166,9 +124,7 @@ With the same TOP and a divide-by-1024 prescaler, the calculated interval become
 The application reads the configured timer clock using:
 
 ```c
-
 viewer_freq = CMU_ClockFreqGet(cmuClock_TIMER0);
-
 ```
 
 The calculations assume this reports `80000000` Hz. The application enables the peripheral clocks but relies on the surrounding project's clock configuration.
@@ -178,13 +134,9 @@ The calculations assume this reports `80000000` Hz. The application enables the 
 For an external LED that turns on when the output is HIGH:
 
 | Connection | Destination |
-
 | --- | --- |
-
 | D0 / PC0 | Series current-limiting resistor |
-
 | Other end of resistor | LED anode (+) |
-
 | LED cathode (-) | Board GND |
 
 Use a resistor appropriate for the LED and the GPIO's current limits. This demo uses an external LED rather than the onboard user LED.
@@ -220,13 +172,9 @@ Run this test separately from the timer demo. Disconnect the external LED and di
 ### Example Output
 
 ```text
-
 =========XIAO's GPIO Tester is Ready to Run==========
-
 D0: 0
-
 D0: 1
-
 ```
 
 ## ST7789 Display
@@ -256,11 +204,8 @@ A custom C driver is being developed in `PET_Mini/st7789.c`, with its public fun
 7. Poll overflow again before returning.
 
 | Setting | Current value | Intended timing at 80 MHz / divide-by-1 |
-
 | --- | --- | --- |
-
 | Reset pulse TOP | 1,000 | Approximately 12.5 microseconds |
-
 | Recovery TOP | 9,600,000 | Approximately 120 milliseconds |
 
 These are calculated timer intervals assuming an 80 MHz input clock and divide-by-1 prescaler. Hardware captures below show the observed GPIO behavior. The actual TIMER1 input frequency has not yet been independently confirmed. The polling loops block the caller and currently have no fault timeout. TIMER1 must be available exclusively during this routine.
@@ -298,21 +243,13 @@ The short reset pulse and long recovery interval require different zoom levels. 
 ### Wiring
 
 | Display pin | Function | XIAO MG24 Sense | Wire color |
-
 | --- | --- | --- | --- |
-
 | GND | Common ground | GND | Black |
-
 | VCC | Display power | 3V3 | Red |
-
 | SCL | SPI clock (SCK) | D8 | Yellow |
-
 | SDA | SPI data to the display (MOSI) | D10 | Green |
-
 | RES | Display reset | D1 | Orange |
-
 | DC | Command/data selection | D0 | Blue |
-
 | BLK | Backlight | 3V3 | White |
 
 ### Wiring Notes
@@ -360,9 +297,7 @@ Exact tested board-package and Adafruit library versions still need to be record
 The working sketch uses the three-argument hardware SPI constructor:
 
 ```cpp
-
 Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_RST);
-
 ```
 
 `TFT_CS` is `-1` because this module has no exposed chip-select pin. DC is D0 and reset is D1. Clock and MOSI use the board's default hardware SPI pins, wired to D8 and D10 respectively.
@@ -370,9 +305,7 @@ Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_RST);
 The screen is initialized with:
 
 ```cpp
-
 display.init(240, 240, SPI_MODE3);
-
 ```
 
 The display library configures communication internally. The sketch does not need a separate `SPI.begin()` call for this default hardware SPI setup.
@@ -382,9 +315,7 @@ The display library configures communication internally. The sketch does not nee
 Changing only the constructor to the five-argument software SPI form compiled successfully but left the screen black in the tested setup:
 
 ```cpp
-
 Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_SDA, TFT_SCL, TFT_RST);
-
 ```
 
 The wiring and initialization call were unchanged. The cause has not been established. This observation does not establish that software SPI is generally unsupported on the MG24. Hardware SPI remains the working reference for this test.
@@ -428,35 +359,24 @@ Arduino remains a hardware-validation reference. The Silicon Labs SDK is the mai
 Clone the repository once:
 
 ```bash
-
 git clone https://github.com/DarkCyril/P.E.T-MIni-.git
-
 cd P.E.T-MIni-
-
 ```
 
 From a clean working tree on the local branch tracking `origin/main`, download updates with:
 
 ```bash
-
 git pull --ff-only
-
 ```
 
 For local development, save your changes and stage only the intended files. For example, when updating the display test:
 
 ```bash
-
 git status
-
 git add -A -- Testbench/Display
-
 git diff --cached
-
 git commit -m "Update ST7789 display test"
-
 git push
-
 ```
 
 Run these commands from the repository root. In the current development workspace, that root is `v6_workspace`. A fresh clone uses the folder created by `git clone`. Use `pwd` to check the terminal's current directory and `git status` to check the active branch and pending changes. Git transfers files and history; it does not install the board package, SDK, toolchain, or Arduino libraries.
@@ -482,19 +402,12 @@ The display module is marked **ST7789**; its exact controller suffix has not bee
 Page numbers refer to the printed pages in Version 1.0.
 
 | Topic | Section | Page |
-
 | --- | --- | --- |
-
 | Reset timing and recovery notes | 7.4.5 | 46–47 |
-
 | Serial interface and pin descriptions | 8.4 | 53 |
-
 | Four-line serial protocol | 8.4.5 | 58 |
-
 | RGB565 pixel data over the four-line serial interface | 8.8.42 | 103 |
-
 | Display data RAM | 8.11 | 119 |
-
 | Address control | 8.12 | 121 |
 
 ## Credits
