@@ -47,6 +47,9 @@ component:
   id: device_init
 - package: simplicity_sdk
   vendor: silabs
+  id: emlib_eusart
+- package: simplicity_sdk
+  vendor: silabs
   id: sl_main
 autoselected_components:
 - package: simplicity_sdk

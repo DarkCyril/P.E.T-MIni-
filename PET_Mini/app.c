@@ -22,8 +22,16 @@
 
 
 void app_init(void)
-{
+{   
+    //Inital GPIO states
+    GPIO_SetUp();
+
+    //Expected RST from datasheet 
     st7789_reset();   
+
+    SPI_Setup();
+
+    SPI_Write();
 }
 
 /***************************************************************************

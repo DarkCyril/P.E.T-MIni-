@@ -9,27 +9,39 @@ Development currently focuses on validating individual hardware components and b
 | Component | Progress |
 | --- | --- |
 | GPIO input validation | Arduino GPIO tester for D0–D10 implemented and tested on hardware |
-| Display validation | 240 × 240 ST7789 tested on hardware; cyan “Hello, World!” displayed using Adafruit libraries and hardware SPI |
+| Arduino display validation | 240 × 240 ST7789 tested with Adafruit libraries and hardware SPI |
 | SDK GPIO output | External LED controlled through direct GPIO register access |
 | SDK timer configuration | TIMER0 configured using Silicon Labs EMLIB and tested on hardware |
 | Overflow handling | Timer overflow flags polled, checked with bit masking, and cleared after handling |
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
-| ST7789 SDK driver | Hardware reset routine exercised on hardware; reset and recovery behavior captured with a logic analyzer; SPI transfers pending |
+| ST7789 hardware reset | Blocking TIMER1 reset routine implemented; reset and recovery behavior captured with a logic analyzer |
+| SDK hardware SPI | EUSART1 configured and routed to PA3/SCLK and PA5/MOSI; eight-clock test transfers captured |
+| SPI data validation | `0x2A` verified on the logic analyzer as an LSB-first transmission at approximately 1 MHz |
+| ST7789 command and pixel transfers | Pending MSB-first configuration, command/data helpers, initialization, address windows, and pixel writes |
 | Application FSM | Planned |
-| FreeRTOS integration | Planned after the SPI/display driver and initial FSM are working |
+| FreeRTOS integration | Planned after the display driver and initial FSM are working |
 | Integrated virtual pet firmware | Planned |
 
-Further development will explore button handling, display communication through the Silicon Labs SDK, application state machines, interrupt-driven I/O, power management, and SWD debugging. SDK development is now carried out in VS Code with the Silicon Labs extension. Git is used locally to track changes and push updates to GitHub.
+The Arduino display test remains the working screen reference. The custom SDK driver has verified reset behavior and basic SPI output, but does not yet initialize the display or draw pixels.
+
+SDK development is carried out in VS Code with the Silicon Labs extension. Git tracks local changes and updates pushed to GitHub.
 
 ## Engineering Workflow
 
 Hardware validation starts with small Arduino test programs. These provide a working reference before reproducing behavior using the Silicon Labs SDK.
 
-The timer and GPIO exercises combine vendor peripheral APIs with direct register access. Development includes reading SDK headers and implementation files to understand peripheral pointers, configuration structures, register layouts, and event flags.
+The timer and GPIO exercises combine vendor peripheral APIs with direct register access. Development includes reading SDK headers and implementation files to understand:
 
-Display development also includes studying library source code and the controller datasheet to understand SPI communication, initialization commands, pixel addressing, and color formats.
+- Peripheral pointers and memory-mapped registers
+- Configuration structures and structure pointers
+- Individual control bits and encoded register fields
+- Bit masks, shifts, and peripheral routing
+- Event flags and software polling
+- Clock configuration and timing calculations
 
-Individual tests establish working components before they are integrated into P.E.T. Mini.
+Display development also includes studying library source code and the controller datasheet to understand initialization commands, pixel addressing, and color formats.
+
+Logic analyzer captures are used to compare intended behavior with physical signals before integrating components into the application.
 
 ## Repository Organization
 
@@ -41,7 +53,7 @@ Individual tests establish working components before they are integrated into P.
 | [`Math/`](Math/) | Timer calculations and supporting engineering notes | Current |
 | [`docs/images/`](docs/images/) | Logic analyzer screenshots supporting hardware validation | Current |
 | `hardware/` | Pin mappings, wiring diagrams, and schematics | Planned |
-| `README.md` | Project overview, test instructions, and wiring | Current |
+| `README.md` | Project overview, validation results, and wiring | Current |
 
 ## TIMER0 LED Blink
 
@@ -68,16 +80,23 @@ Silicon Labs EMLIB handles timer configuration. The LED output is toggled throug
 The application:
 
 1. Enables the GPIO and TIMER0 clocks.
-
 2. Sets TOP using `TIMER_TopSet()`.
+3. Configures the divide-by-16 prescaler.
+4. Applies the configuration using `TIMER_Init()`.
+5. Enables TIMER0.
+6. Configures PC0 as a push-pull output and prepares its bit mask.
 
-3. Sets the prescaler to divide by 16 in the timer configuration.
+### Direct GPIO Access
 
-4. Applies the configuration using `TIMER_Init()`. The default configuration starts the counter.
+The register address selects Port C's DOUT register. A bit mask selects which pin to toggle:
 
-5. Calls `TIMER_Enable()` to enable TIMER0.
+```c
+mask = 1u << ID_GPIO.pin;
+```
 
-6. Configures PC0 as a push-pull output, initially LOW, and prepares the pin mask.
+For pin 0, the mask is `0b00000001`. For pin 5, it is `0b00100000`.
+
+Each DOUT bit controls a separate pin. The mask does not change the selected port; this demo writes through the fixed `PORTC_DOUT` pointer.
 
 ### Overflow Handling
 
@@ -88,9 +107,9 @@ if (TIMER_IntGet(TIMER0) & TIMER_IF_OF) {
 }
 ```
 
-The overflow flag records that the counter wrapped around. Bitwise AND checks that specific flag even if other event flags are also set.
+Bitwise AND checks the overflow flag even if other event flags are also set. XOR toggles the selected GPIO output bit.
 
-After toggling the LED, the application clears the overflow flag. Clearing the flag does not reset the counter or change TOP.
+Clearing the overflow flag does not reset the counter or change TOP.
 
 This implementation polls the event flags; it does not use a timer interrupt handler.
 
@@ -102,8 +121,10 @@ For an up-counter, the number of ticks per overflow is `TOP + 1` because countin
 Counter tick frequency = timer input clock / prescaler
                        = 80,000,000 / 16
                        = 5,000,000 Hz
+
 Time per tick = 1 / 5,000,000
               = 0.2 microseconds
+
 Overflow interval = prescaler × (TOP + 1) / timer input clock
                   = 16 × (2,499,999 + 1) / 80,000,000
                   = 0.5 seconds
@@ -112,26 +133,21 @@ Overflow interval = prescaler × (TOP + 1) / timer input clock
 One overflow causes one LED toggle:
 
 - **On:** 0.5 seconds
-
 - **Off:** 0.5 seconds
-
 - **Complete on/off cycle:** 1 second
-
 - **Blink frequency:** 1 Hz
 
 With the same TOP and a divide-by-1024 prescaler, the calculated interval becomes **32 seconds per toggle**, or **64 seconds per complete cycle**.
 
-The application reads the configured timer clock using:
+The application queries the timer clock using:
 
 ```c
 viewer_freq = CMU_ClockFreqGet(cmuClock_TIMER0);
 ```
 
-The calculations assume this reports `80000000` Hz. The application enables the peripheral clocks but relies on the surrounding project's clock configuration.
+These calculations assume a reported frequency of `80000000` Hz. The application enables the peripheral clocks but relies on the surrounding project's clock configuration.
 
 ### LED Wiring
-
-For an external LED that turns on when the output is HIGH:
 
 | Connection | Destination |
 | --- | --- |
@@ -139,11 +155,11 @@ For an external LED that turns on when the output is HIGH:
 | Other end of resistor | LED anode (+) |
 | LED cathode (-) | Board GND |
 
-Use a resistor appropriate for the LED and the GPIO's current limits. This demo uses an external LED rather than the onboard user LED.
+Use a resistor appropriate for the LED and GPIO current limits. This demo uses an external LED rather than the onboard user LED.
 
 ### Validation
 
-The timer demo was tested on hardware, with the expected half-second toggles observed. Exact timing has not been verified using an oscilloscope or logic analyzer.
+The timer demo was tested on hardware, with the expected half-second toggles observed. Exact TIMER0 toggle timing has not yet been verified with a logic analyzer or oscilloscope.
 
 The hardware timer runs independently, while the software toggle occurs when the application loop handles overflow. Polling introduces loop-dependent latency, and a single pending flag does not count multiple overflows.
 
@@ -156,18 +172,14 @@ The Arduino tester configures **D0–D10 as digital inputs with internal pull-up
 ### Usage
 
 1. Open the GPIO tester sketch in [`Testbench/gpiotest/`](Testbench/gpiotest/) using Arduino IDE.
-
 2. Select the appropriate XIAO MG24 Sense board and COM port.
-
 3. Upload the sketch and open Serial Monitor at **115200 baud**.
-
-4. Connect a jumper between **GND and one D pin at a time** on the same board.
-
+4. Connect a jumper between **GND and one D pin at a time**.
 5. Disconnect the jumper to observe the input return HIGH.
 
-A pin connected to GND should read **LOW (0)**. With the jumper disconnected, its internal pull-up should return the reading to **HIGH (1)**.
+A grounded input should read **LOW (0)**. With the jumper disconnected, its internal pull-up should return the reading to **HIGH (1)**.
 
-Run this test separately from the timer demo. Disconnect the external LED and display when testing the inputs. D0 is used by the LED demo, while D0, D1, D8, and D10 are used by the display wiring below.
+Run this test separately from the timer and display demos. Disconnect their wiring before testing shared GPIO pins.
 
 ### Example Output
 
@@ -181,46 +193,154 @@ D0: 1
 
 The display is a **1.3-inch, 240 × 240 IPS TFT module** with an **ST7789 controller** and a **7-pin SPI interface**. The board is marked `JMD-PS130-V2.0`.
 
-Initial Arduino tests displayed solid colors, text, and graphics. The current Hello sketch fills the display black and prints cyan “Hello, World!” at the top-left corner using text size 4. Drawing is performed once in `setup()`; the display retains the image while `loop()` is empty.
+Initial Arduino tests displayed solid colors, text, and graphics. The Hello sketch fills the display black and prints cyan “Hello, World!” at the top-left corner using text size 4.
 
-These tests provide a working hardware reference before implementing the ST7789 command and pixel-transfer layer in the Silicon Labs SDK.
+Drawing occurs once in `setup()`; the display retains the image while `loop()` is empty.
 
-### SDK Driver Progress: Hardware Reset
+These tests provide a working hardware reference for the custom Silicon Labs SDK driver.
 
-A custom C driver is being developed in `PET_Mini/st7789.c`, with its public function declaration in `PET_Mini/st7789.h`. The current `st7789_reset(void)` routine implements a blocking hardware-reset sequence using Silicon Labs EMLIB.
+### SDK Driver: Hardware Reset
 
-1. Enable the TIMER1 peripheral clock.
+The custom driver is being developed in `PET_Mini/st7789.c`, with public declarations in `PET_Mini/st7789.h`.
 
-2. Configure TIMER1 for one-shot operation, initially stopped.
+The blocking `st7789_reset(void)` routine:
 
-3. Drive display RES LOW through PC1 / D1.
+1. Enables the TIMER1 peripheral clock.
+2. Configures TIMER1 for one-shot operation, initially stopped.
+3. Drives display RES LOW through PC1 / D1.
+4. Clears the overflow flag, applies the reset-pulse TOP, and starts TIMER1.
+5. Polls overflow, then releases RES HIGH.
+6. Clears the previous overflow, resets the counter, and starts the recovery interval.
+7. Polls overflow before returning.
 
-4. Clear the overflow flag, set the short-wait TOP, and start TIMER1.
+| Interval | Development target |
+| --- | --- |
+| Reset LOW pulse | Approximately 12.5 microseconds at 80 MHz / divide-by-1 |
+| Initial recovery wait | Approximately 120 milliseconds |
+| Recovery wait with added margin | Approximately 125 milliseconds |
 
-5. Poll `TIMER_IF_OF`, then release RES HIGH.
+The reset pulse uses a TOP of `1,000`. A TOP of `9,600,000` targets approximately 120 ms; `10,000,000` targets approximately 125 ms, assuming an 80 MHz timer clock with divide-by-1.
 
-6. Clear the previous overflow, set the counter to zero, apply the recovery TOP, and restart TIMER1.
+The actual TIMER1 input frequency has not yet been independently confirmed. The polling loops block the caller and currently have no fault timeout. TIMER1 must be available exclusively during this routine.
 
-7. Poll overflow again before returning.
+The ST7789V reference specifies a minimum 10-microsecond reset LOW pulse and documents recovery restrictions before Sleep Out. Sleep In and Sleep Out describe the display controller's state independently of the MCU's power mode.
 
-| Setting | Current value | Intended timing at 80 MHz / divide-by-1 |
-| --- | --- | --- |
-| Reset pulse TOP | 1,000 | Approximately 12.5 microseconds |
-| Recovery TOP | 9,600,000 | Approximately 120 milliseconds |
+### SDK Driver: Hardware SPI
 
-These are calculated timer intervals assuming an 80 MHz input clock and divide-by-1 prescaler. Hardware captures below show the observed GPIO behavior. The actual TIMER1 input frequency has not yet been independently confirmed. The polling loops block the caller and currently have no fault timeout. TIMER1 must be available exclusively during this routine.
+EUSART1 is configured as an SPI master using Silicon Labs EMLIB.
 
-The ST7789V reference specifies a minimum 10-microsecond reset LOW pulse. This implementation targets a longer pulse for margin and uses a conservative 120-millisecond wait after releasing reset, covering the documented restriction before a Sleep Out command. Sleep In and Sleep Out describe the display controller's state independently of the MCU's power mode.
+| Parameter | Current test configuration |
+| --- | --- |
+| Peripheral | EUSART1 |
+| Requested bit rate | 1,000,000 bits/s |
+| Frame length | 8 bits |
+| Clock mode | Mode 0: idle LOW, sample on rising edge |
+| Observed bit order | LSB first |
+| Clock output | PA3 / D8 |
+| Data output | PA5 / D10 |
+| Chip select | No exposed CS pin on the display module |
+| MISO | Not wired |
+| Debug byte | `0x2A` |
 
-The reset routine has been exercised on hardware and its GPIO sequence captured using PulseView. SPI command/data transfers, display initialization, address windows, and pixel writes remain to be implemented. The Arduino display test remains the working display reference.
+The setup uses:
 
-### Logic Analyzer Validation
+- `GPIO_PinModeSet()` to configure SCLK and MOSI as outputs.
+- `EUSART_SpiInit()` to configure EUSART1.
+- `SCLKROUTE` to select the clock pin.
+- `TXROUTE` to select the data pin.
+- `ROUTEEN` to enable both output connections.
 
-Captured the reset sequence using a HiLetgo 8-channel USB logic analyzer and PulseView, configured for **24 MHz sampling and 10 million samples** (approximately 417 ms of recording).
+```c
+GPIO->EUSARTROUTE[EUSART_NUM(EUSART1)].SCLKROUTE =
+    (gpioPortA << _GPIO_EUSART_SCLKROUTE_PORT_SHIFT)
+    | (ST7789_SCL_PIN << _GPIO_EUSART_SCLKROUTE_PIN_SHIFT);
 
-A separate test GPIO is driven LOW before the recovery wait and HIGH after it completes. This makes completion visible without changing the display reset signal.
+GPIO->EUSARTROUTE[EUSART_NUM(EUSART1)].TXROUTE =
+    (gpioPortA << _GPIO_EUSART_TXROUTE_PORT_SHIFT)
+    | (ST7789_SDA_PIN << _GPIO_EUSART_TXROUTE_PIN_SHIFT);
 
-| Observation | Capture result |
+GPIO->EUSARTROUTE[EUSART_NUM(EUSART1)].ROUTEEN =
+    GPIO_EUSART_ROUTEEN_TXPEN
+    | GPIO_EUSART_ROUTEEN_SCLKPEN;
+```
+
+The routing assignments choose the physical destinations. `ROUTEEN` enables the selected signal connections.
+
+### Register Interpretation
+
+This implementation uses two different register patterns:
+
+| Register | Interpretation |
+| --- | --- |
+| GPIO DOUT | Each bit independently controls a GPIO output |
+| EUSART routing | Groups of bits encode a port number and pin number |
+| EUSART ROUTEEN | Individual bits enable separate peripheral signal routes |
+
+For example:
+
+```c
+1u << 5
+```
+
+selects GPIO output bit 5 in a DOUT mask.
+
+By comparison:
+
+```c
+5u << _GPIO_EUSART_TXROUTE_PIN_SHIFT
+```
+
+places the number 5 into the routing register's pin-selection field.
+
+The reference manual defines each register's interpretation, field width, and bit positions. SDK constants provide the corresponding shifts and masks.
+
+### SPI Logic Analyzer Results
+
+SPI output was captured using PulseView at **24 MHz sampling**.
+
+| Observation | Result |
+| --- | --- |
+| Clock pulses per test frame | 8 |
+| Approximate clock period | 1 microsecond |
+| Approximate clock frequency | 1 MHz |
+| Clock idle state | LOW |
+| Test byte | `0x2A` |
+| MOSI sampled at rising edges | `01010100` |
+| Interpretation | `0x2A` transmitted LSB first |
+
+The observed sequence matches the test byte with its least-significant bit transmitted first:
+
+```text
+0x2A in conventional binary:  00101010
+Observed transmission order: 01010100
+```
+
+An earlier `0xAF` test produced `11110101`, also consistent with LSB-first transmission.
+
+A later capture shows the first SPI activity near **124.55 ms from capture start**, consistent with the increased recovery-delay target. An exact reset-recovery measurement still requires cursors placed on the RST rising edge and first SPI clock edge.
+
+These captures verify basic data and clock output. They do not yet establish successful communication with the display controller.
+
+### Remaining Display Driver Work
+
+- Configure MSB-first transmission and verify it on the analyzer.
+- Replace the fixed debug-byte test with a reusable SPI write helper.
+- Add command and data helpers using the D/C pin.
+- Select and verify the display's SPI mode against the working reference.
+- Implement the ST7789 initialization sequence.
+- Configure address windows.
+- Transfer RGB565 pixel data.
+- Draw the first pixels using the SDK driver.
+
+The working Arduino test uses `SPI_MODE3`; the SDK test currently uses Mode 0. Display communication has not yet been validated with the SDK configuration.
+
+### Reset Logic Analyzer Validation
+
+Reset behavior was captured using a HiLetgo 8-channel USB logic analyzer and PulseView, configured for **24 MHz sampling and 10 million samples**, providing approximately 417 ms of recording.
+
+The initial reset test used a separate GPIO marker driven LOW before the recovery wait and HIGH after completion.
+
+| Observation | Initial capture result |
 | --- | --- |
 | Reset release | RST rises approximately 17 microseconds after capture start |
 | Recovery completion | TEST_PIN rises near 120 milliseconds |
@@ -230,69 +350,67 @@ A separate test GPIO is driven LOW before the recovery wait and HIGH after it co
 
 ![ST7789 reset signal at a microsecond time scale](docs/images/st7789-reset-pulse.png)
 
-The intended short timer interval is approximately 12.5 microseconds at 80 MHz. The physical LOW pulse also includes software execution before the timer starts and after overflow is detected. The falling reset edge is not visible in this screenshot, so the approximately 17-microsecond offset from capture start is not an exact edge-to-edge pulse-width measurement. The contribution from software overhead has not been isolated.
+The intended timer interval is approximately 12.5 microseconds at 80 MHz. The physical LOW pulse also includes software execution before the timer starts and after overflow is detected.
+
+The falling reset edge is not visible in this screenshot, so the approximately 17-microsecond offset from capture start is not an exact pulse-width measurement.
 
 #### Recovery capture
 
 ![ST7789 reset and recovery marker at a millisecond time scale](docs/images/st7789-reset-recovery.png)
 
-TEST_PIN rises near 120 milliseconds while RST stays HIGH, consistent with the intended recovery sequence. For an exact recovery measurement, measure from the RST rising edge to the TEST_PIN rising edge using cursors. Screenshot readings are approximate and include marker-code overhead.
+TEST_PIN rises near 120 milliseconds while RST stays HIGH, consistent with the initial recovery sequence.
 
-The short reset pulse and long recovery interval require different zoom levels. A 1-million-sample capture at 24 MHz covers only about 41.7 milliseconds; increasing to 10 million samples allows both events to be recorded in one acquisition.
+For an exact measurement, place cursors on the RST rising edge and TEST_PIN rising edge. Screenshot readings are approximate and include marker-code overhead.
 
-### Wiring
+The reset pulse and recovery interval require different zoom levels. At 24 MHz:
+
+- **1 million samples:** approximately 41.7 ms
+- **10 million samples:** approximately 417 ms
+
+### Display Wiring
 
 | Display pin | Function | XIAO MG24 Sense | Wire color |
 | --- | --- | --- | --- |
 | GND | Common ground | GND | Black |
 | VCC | Display power | 3V3 | Red |
-| SCL | SPI clock (SCK) | D8 | Yellow |
-| SDA | SPI data to the display (MOSI) | D10 | Green |
-| RES | Display reset | D1 | Orange |
-| DC | Command/data selection | D0 | Blue |
+| SCL | SPI clock / SCK | D8 / PA3 | Yellow |
+| SDA | SPI data / MOSI | D10 / PA5 | Green |
+| RES | Display reset | D1 / PC1 | Orange |
+| DC | Command/data selection | D0 / PC0 | Blue |
 | BLK | Backlight | 3V3 | White |
 
 ### Wiring Notes
 
 - Use **3.3 V power and logic** for this setup.
-
-- Both VCC and BLK connect to the XIAO's **3V3** supply. This keeps the backlight on while powered.
-
+- The documented wiring connects both VCC and BLK to **3V3**, keeping the backlight on while powered.
+- The SDK code also configures PC2 as a potential backlight-control output; GPIO backlight control and PWM remain to be integrated with the wiring.
 - **BLK means backlight**, not ground.
-
-- On this display, **SCL and SDA carry SPI signals**.
-
+- SCL and SDA are the display board's labels for **SPI clock and MOSI**.
 - This module has no exposed CS or MISO pin; neither is wired.
-
-- Signal wire colors are project conventions, not a universal standard.
-
+- Wire colors are project conventions.
 - Follow the labels printed on the display board.
+- Disconnect power before changing connections.
 
-- Disconnect USB and any battery before changing connections.
+### Libraries Used for Arduino Validation
 
-### Libraries Used for Initial Validation
-
-Install these through Arduino Library Manager, including their required dependencies:
+Install through Arduino Library Manager, including dependencies:
 
 - **Adafruit GFX Library**
-
 - **Adafruit ST7735 and ST7789 Library**
 
-### Run the Arduino display test
+### Run the Arduino Display Test
 
-1. Install the Silicon Labs board package in Arduino IDE and select the XIAO MG24 board option matching the hardware.
+1. Install the Silicon Labs board package in Arduino IDE and select the matching XIAO MG24 board.
+2. Install the Adafruit libraries.
+3. Open the `.ino` sketch under [`Testbench/Display/`](Testbench/Display/).
+4. Connect the display using the wiring table.
+5. Select the serial port, compile, and upload.
 
-2. Install the Adafruit libraries listed above and their dependencies.
-
-3. Open the `.ino` sketch under [`Testbench/Display/`](Testbench/Display/). Its containing folder should have the same name as the sketch.
-
-4. Connect the display using the wiring table and select the board's serial port.
-
-5. Compile and upload. The expected output is cyan “Hello, World!” on a black background.
+Expected output: cyan “Hello, World!” on a black background.
 
 Exact tested board-package and Adafruit library versions still need to be recorded.
 
-### Working SPI configuration
+### Working Arduino SPI Configuration
 
 The working sketch uses the three-argument hardware SPI constructor:
 
@@ -300,59 +418,79 @@ The working sketch uses the three-argument hardware SPI constructor:
 Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_RST);
 ```
 
-`TFT_CS` is `-1` because this module has no exposed chip-select pin. DC is D0 and reset is D1. Clock and MOSI use the board's default hardware SPI pins, wired to D8 and D10 respectively.
+`TFT_CS` is `-1` because this module has no exposed chip-select pin. DC is D0 and reset is D1. Clock and MOSI use the board's default hardware SPI pins, D8 and D10.
 
-The screen is initialized with:
+The display is initialized with:
 
 ```cpp
 display.init(240, 240, SPI_MODE3);
 ```
 
-The display library configures communication internally. The sketch does not need a separate `SPI.begin()` call for this default hardware SPI setup.
+The library configures communication internally. The sketch does not need a separate `SPI.begin()` call for this default hardware SPI setup.
 
-### Software SPI observation
+### Software SPI Observation
 
-Changing only the constructor to the five-argument software SPI form compiled successfully but left the screen black in the tested setup:
+Changing only the constructor to the five-argument software SPI form compiled successfully but left the screen black:
 
 ```cpp
-Adafruit_ST7789 display(TFT_CS, TFT_DC, TFT_SDA, TFT_SCL, TFT_RST);
+Adafruit_ST7789 display(
+    TFT_CS,
+    TFT_DC,
+    TFT_SDA,
+    TFT_SCL,
+    TFT_RST
+);
 ```
 
-The wiring and initialization call were unchanged. The cause has not been established. This observation does not establish that software SPI is generally unsupported on the MG24. Hardware SPI remains the working reference for this test.
+The wiring and initialization call were unchanged. The cause has not been established, and this observation does not establish that software SPI is generally unsupported on the MG24.
+
+Hardware SPI remains the working Arduino reference.
 
 ## SDK Project Setup
 
-The SDK project is in [`PET_Mini/`](PET_Mini/), including `app.c`, `app.h`, `main.c`, the ST7789 driver (`st7789.c` and `st7789.h`), `PET_Mini.slcp`, `PET_Mini.pintool`, and `config/`. Open the project through the Silicon Labs tools in VS Code and use an SDK/toolchain compatible with the project configuration.
+The SDK project is in [`PET_Mini/`](PET_Mini/), including:
+
+- `app.c` and `app.h`
+- `main.c`
+- `st7789.c` and `st7789.h`
+- `PET_Mini.slcp`
+- `PET_Mini.pintool`
+- `config/`
+
+Open the project using the Silicon Labs tools in VS Code and an SDK/toolchain compatible with its configuration.
 
 The application framework calls `app_init()` during startup and `app_process_action()` repeatedly.
 
-The TIMER0 LED demo is kept separately in [`Testbench/TIMER0_LED/test.c`](Testbench/TIMER0_LED/test.c). To run it, temporarily replace the contents of `PET_Mini/app.c` with `test.c`, then build and flash. Restore `app.c` afterward.
+The TIMER0 LED demo is kept separately in [`Testbench/TIMER0_LED/test.c`](Testbench/TIMER0_LED/test.c). To run it, temporarily replace `PET_Mini/app.c` with the demo, then build and flash. Restore the application afterward.
 
 The demo and display driver use:
 
-- `em_cmu.h` for peripheral clocks and clock frequency queries
+| Header | Purpose |
+| --- | --- |
+| `em_cmu.h` | Peripheral clocks and clock-frequency queries |
+| `em_gpio.h` | GPIO configuration and output control |
+| `em_timer.h` | Timer configuration and event flags |
+| `em_eusart.h` | EUSART SPI configuration and transmission |
 
-- `em_gpio.h` for GPIO mode configuration
+A reproducible build requires the source, project configuration, matching SDK/toolchain, and generated startup and linker support.
 
-- `em_timer.h` for timer configuration and event flags
+Some generated files contain absolute paths from the development computer. A fresh-clone build on another computer has not yet been verified; project regeneration or path adjustment may be necessary.
 
-A reproducible SDK build requires the source, project configuration, matching SDK/toolchain, and the required generated startup and linker support. Some generated files, such as `cmake_gcc/PET_Mini.cmake`, contain absolute paths from the development computer, so cloning alone is not yet a verified build procedure for another computer. Regeneration or path adjustment may be needed.
-
-Exact tested tool versions, project-generation steps, and programming instructions still need to be documented and verified using a fresh clone.
+Exact tested tool versions, generation steps, and programming instructions remain to be documented.
 
 ## Next Development Steps
 
-1. Refine the ST7789 timing measurements: confirm the TIMER1 clock and record cursor measurements between the reset edges and recovery marker.
+1. Configure and capture MSB-first SPI transmission.
+2. Implement reusable command/data writes and validate the SPI mode for the display.
+3. Complete ST7789 initialization, address windows, and RGB565 pixel writes.
+4. Refine timer validation with confirmed clock frequencies and cursor measurements.
+5. Add button handling and an application FSM for pet behavior.
+6. Introduce FreeRTOS after the initial driver and FSM are working.
+7. Integrate sensors and validate power-management behavior.
 
-2. Configure hardware SPI using Silicon Labs APIs, verify byte transmission, and extend the driver with command/data transfers, initialization, address windows, and RGB565 pixel writes.
+Arduino remains a hardware-validation reference. The Silicon Labs SDK is the main firmware development environment.
 
-3. Use an application FSM to organize pet behavior and input handling.
-
-4. Introduce FreeRTOS once the initial driver and application behavior are working. The FSM can remain inside the task-based application.
-
-5. Add sensors, filtering measurements, and power-management validation as the hardware is integrated.
-
-Arduino remains a hardware-validation reference. The Silicon Labs SDK is the main firmware development environment. SPI peripheral support will use vendor APIs; a full graphics library is outside the initial driver scope.
+SPI peripheral support uses vendor APIs. A full graphics library is outside the initial driver scope.
 
 ## Git Workflow
 
@@ -363,36 +501,33 @@ git clone https://github.com/DarkCyril/P.E.T-MIni-.git
 cd P.E.T-MIni-
 ```
 
-From a clean working tree on the local branch tracking `origin/main`, download updates with:
-
-```bash
-git pull --ff-only
-```
-
-For local development, save your changes and stage only the intended files. For example, when updating the display test:
+For local development, save changes and stage only the intended files. For example:
 
 ```bash
 git status
-git add -A -- Testbench/Display
+git add PET_Mini/st7789.c PET_Mini/st7789.h README.md
 git diff --cached
-git commit -m "Update ST7789 display test"
+git commit -m "Verify EUSART1 SPI output with logic analyzer"
 git push
 ```
 
-Run these commands from the repository root. In the current development workspace, that root is `v6_workspace`. A fresh clone uses the folder created by `git clone`. Use `pwd` to check the terminal's current directory and `git status` to check the active branch and pending changes. Git transfers files and history; it does not install the board package, SDK, toolchain, or Arduino libraries.
+Stage any new screenshots explicitly when adding validation images:
+
+```bash
+git add docs/images/
+git diff --cached
+```
+
+Run Git commands from the repository root. Review the staged diff before committing.
+
+Git transfers files and history; it does not install the SDK, toolchain, board package, or Arduino libraries.
 
 ## Datasheets and References
 
 - [ST7789V Controller Datasheet — PDF](https://dl.espressif.com/dl/schematics/ST7789V_SPEC_V1.0.pdf)
-
 - [Seeed Studio XIAO MG24 / MG24 Sense Documentation](https://wiki.seeedstudio.com/xiao_mg24_getting_started/)
-
 - [Silicon Labs EFR32xG24 EMLIB API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/)
-
-- [Silicon Labs TIMER API Documentation](https://docs.silabs.com/gecko-platform/latest/platform-emlib-efr32xg24/timer)
-
 - [EFR32xG24 Wireless SoC Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efr32xg24-rm.pdf)
-
 - [Adafruit GFX Graphics Library](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-gfx-graphics-library.pdf)
 
 The display module is marked **ST7789**; its exact controller suffix has not been confirmed. The ST7789V datasheet is used as a reference for commands, timing, and pixel formats.
