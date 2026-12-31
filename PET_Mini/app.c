@@ -31,7 +31,17 @@ void app_init(void)
 
     SPI_Setup();
 
-    SPI_Write();
+    //Inital Write Byte 
+    st7789_write_byte(true, 0xAB);
+    st7789_write_byte(false, 0x91);
+    st7789_write_byte(true, 0x33);
+    st7789_write_byte(false, 0x11);
+
+   
+
+
+
+
 }
 
 /***************************************************************************
@@ -39,5 +49,5 @@ void app_init(void)
  ******************************************************************************/
 void app_process_action(void)
 {
-       
-}
+    
+} 

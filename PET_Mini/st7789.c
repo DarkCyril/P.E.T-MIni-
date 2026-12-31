@@ -3,7 +3,7 @@
 #include "em_timer.h"
 #include "em_cmu.h"
 #include "em_eusart.h"
-#include <stdbool.h>
+
 
 
 enum GPIO_PINS {
@@ -30,6 +30,7 @@ TIMER_Init_TypeDef st7789_timer_config;
 
 EUSART_SpiInit_TypeDef mySPIconfig;
 
+EUSART_SpiAdvancedInit_TypeDef mySPI_data;
 
 // Perform a hardware reset, then wait for display recovery.
 // Blocks the calling code during both waits.
@@ -121,6 +122,11 @@ void SPI_Setup(void){
     mySPIconfig = (EUSART_SpiInit_TypeDef)EUSART_SPI_MASTER_INIT_DEFAULT_HF; 
     mySPIconfig.bitRate = ST7789_SPI_BITRATE;
 
+    mySPI_data = (EUSART_SpiAdvancedInit_TypeDef)EUSART_SPI_ADVANCED_INIT_DEFAULT;
+    mySPI_data.msbFirst = true;
+
+    mySPIconfig.advancedSettings = &mySPI_data;
+
     //Init configs and eusart
     EUSART_SpiInit(EUSART1, &mySPIconfig);
 
@@ -133,8 +139,26 @@ void SPI_Setup(void){
 }
 
 
-void SPI_Write(void){
-    //Debug Value 
-    uint8_t test_val = 0x2A;
-    EUSART_TxExt(EUSART1, test_val);
+void st7789_transmit(uint8_t val){
+
+    EUSART_IntClear(EUSART1, EUSART_IF_TXC);
+    //Gets 8bits at once 
+    EUSART_TxExt(EUSART1, val);
+
+    //waits until transmission is complete before returning
+    while(!(EUSART_IntGet(EUSART1) & EUSART_IF_TXC)){
+    }
+}
+
+void st7789_write_byte(bool isData, uint8_t val){
+    if(isData == false){
+        //CMD
+        GPIO_PinOutClear(gpioPortC, ST7789_DC_PIN);
+    }
+    else{
+        //Data
+        GPIO_PinOutSet(gpioPortC, ST7789_DC_PIN);
+   }
+
+   st7789_transmit(val);
 }
