@@ -15,14 +15,15 @@ Development currently focuses on validating individual hardware components and b
 | Overflow handling | Timer overflow flags polled, checked with bit masking, and cleared after handling |
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
 | ST7789 hardware reset | Blocking TIMER1 reset routine implemented; reset and recovery behavior captured with a logic analyzer |
-| SDK hardware SPI | EUSART1 configured and routed to PA3/SCLK and PA5/MOSI; eight-clock test transfers captured |
-| SPI data validation | `0x2A` verified on the logic analyzer as an LSB-first transmission at approximately 1 MHz |
-| ST7789 command and pixel transfers | Pending MSB-first configuration, command/data helpers, initialization, address windows, and pixel writes |
+| SDK hardware SPI | EUSART1 configured for MSB-first transfers and routed to PA3/SCLK and PA5/MOSI |
+| SPI data validation | Clock and data captured at approximately 1 MHz (initial LSB-first test) |
+| Command/data writes | `st7789_write_byte()` implemented; D/C timing bug fixed and checked on the logic analyzer |
+| ST7789 initialization and pixels | Pending SPI mode check, initialization, address windows, and pixel writes |
 | Application FSM | Planned |
 | FreeRTOS integration | Planned after the display driver and initial FSM are working |
 | Integrated virtual pet firmware | Planned |
 
-The Arduino display test remains the working screen reference. The custom SDK driver has verified reset behavior and basic SPI output, but does not yet initialize the display or draw pixels.
+The Arduino display test remains the working screen reference. The custom SDK driver has verified reset behavior, basic SPI output, and command/data selection, but does not yet initialize the display or draw pixels.
 
 SDK development is carried out in VS Code with the Silicon Labs extension. Git tracks local changes and updates pushed to GitHub.
 
@@ -235,12 +236,12 @@ EUSART1 is configured as an SPI master using Silicon Labs EMLIB.
 | Requested bit rate | 1,000,000 bits/s |
 | Frame length | 8 bits |
 | Clock mode | Mode 0: idle LOW, sample on rising edge |
-| Observed bit order | LSB first |
+| Bit order | MSB first (`msbFirst = true`) |
 | Clock output | PA3 / D8 |
 | Data output | PA5 / D10 |
 | Chip select | No exposed CS pin on the display module |
 | MISO | Not wired |
-| Debug byte | `0x2A` |
+| Test sequence | `0xAB` data, `0x91` command, `0x33` data, `0x11` command |
 
 The setup uses:
 
@@ -294,7 +295,31 @@ places the number 5 into the routing register's pin-selection field.
 
 The reference manual defines each register's interpretation, field width, and bit positions. SDK constants provide the corresponding shifts and masks.
 
-### SPI Logic Analyzer Results
+### Error Found: D/C Timing
+
+**Problem:** the D/C pin was not correctly timed with the byte being sent. The display reads D/C to decide whether a byte is a command or data, so a change during a transfer can cause a byte to be misread.
+
+**Cause:** `EUSART_TxExt()` can return while the byte is still being shifted out. Code that continues immediately can change D/C for the next byte too early.
+
+**Fix:** `st7789_transmit()` now clears the transmit-complete flag (`TXC`), sends the byte, and waits for `TXC` before returning:
+
+```c
+EUSART_IntClear(EUSART1, EUSART_IF_TXC);
+EUSART_TxExt(EUSART1, val);
+
+while (!(EUSART_IntGet(EUSART1) & EUSART_IF_TXC)) {
+}
+```
+
+`st7789_write_byte(isData, val)` sets D/C first (LOW for command, HIGH for data) and then calls `st7789_transmit()`.
+
+**Result:** a logic analyzer capture showed the correct D/C level on all four test bytes.
+
+The wait loop blocks the caller and has no timeout.
+
+### Initial SPI Logic Analyzer Results
+
+These captures were taken before MSB-first transmission was configured.
 
 SPI output was captured using PulseView at **24 MHz sampling**.
 
@@ -323,9 +348,7 @@ These captures verify basic data and clock output. They do not yet establish suc
 
 ### Remaining Display Driver Work
 
-- Configure MSB-first transmission and verify it on the analyzer.
-- Replace the fixed debug-byte test with a reusable SPI write helper.
-- Add command and data helpers using the D/C pin.
+- Record a capture of MSB-first transmission and D/C timing in `docs/images/`.
 - Select and verify the display's SPI mode against the working reference.
 - Implement the ST7789 initialization sequence.
 - Configure address windows.
@@ -480,8 +503,8 @@ Exact tested tool versions, generation steps, and programming instructions remai
 
 ## Next Development Steps
 
-1. Configure and capture MSB-first SPI transmission.
-2. Implement reusable command/data writes and validate the SPI mode for the display.
+1. Save an MSB-first and D/C timing capture.
+2. Validate the SPI mode for the display.
 3. Complete ST7789 initialization, address windows, and RGB565 pixel writes.
 4. Refine timer validation with confirmed clock frequencies and cursor measurements.
 5. Add button handling and an application FSM for pet behavior.
