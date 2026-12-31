@@ -16,7 +16,7 @@ Development currently focuses on validating individual hardware components and b
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
 | ST7789 hardware reset | Blocking TIMER1 reset routine implemented; reset and recovery behavior captured with a logic analyzer |
 | SDK hardware SPI | EUSART1 configured for MSB-first transfers and routed to PA3/SCLK and PA5/MOSI |
-| SPI data validation | Clock and data captured at approximately 1 MHz (initial LSB-first test) |
+| SPI data validation | MSB-first transfers captured at approximately 1 MHz |
 | Command/data writes | `st7789_write_byte()` implemented; D/C timing bug fixed and checked on the logic analyzer |
 | ST7789 initialization and pixels | Pending SPI mode check, initialization, address windows, and pixel writes |
 | Application FSM | Planned |
@@ -313,7 +313,22 @@ while (!(EUSART_IntGet(EUSART1) & EUSART_IF_TXC)) {
 
 `st7789_write_byte(isData, val)` sets D/C first (LOW for command, HIGH for data) and then calls `st7789_transmit()`.
 
-**Result:** a logic analyzer capture showed the correct D/C level on all four test bytes.
+**Result:** logic analyzer captures (24 MHz sampling) of the same four bytes, sent MSB first at about 1 MHz:
+
+| Byte | Intended | Before fix | After fix |
+| --- | --- | --- | --- |
+| `0xAB` | Data | Data | Data |
+| `0x91` | Command | Command | Command |
+| `0x33` | Data | **Command (wrong)** | Data |
+| `0x11` | Command | Command | Command |
+
+Before the fix, the D/C changes for the later bytes happened while earlier bytes were still waiting to be sent.
+
+![D/C timing before the fix](docs/images/st7789-dc-timing-problem.png)
+
+![D/C timing after the fix](docs/images/st7789-dc-timing-fixed.png)
+
+The images are plotted from the raw captures: [before](docs/images/captures/st7789-dc-timing-problem.sr) and [after](docs/images/captures/st7789-dc-timing-fixed.sr). Open them in PulseView.
 
 The wait loop blocks the caller and has no timeout.
 
@@ -348,7 +363,6 @@ These captures verify basic data and clock output. They do not yet establish suc
 
 ### Remaining Display Driver Work
 
-- Record a capture of MSB-first transmission and D/C timing in `docs/images/`.
 - Select and verify the display's SPI mode against the working reference.
 - Implement the ST7789 initialization sequence.
 - Configure address windows.
@@ -503,13 +517,12 @@ Exact tested tool versions, generation steps, and programming instructions remai
 
 ## Next Development Steps
 
-1. Save an MSB-first and D/C timing capture.
-2. Validate the SPI mode for the display.
-3. Complete ST7789 initialization, address windows, and RGB565 pixel writes.
-4. Refine timer validation with confirmed clock frequencies and cursor measurements.
-5. Add button handling and an application FSM for pet behavior.
-6. Introduce FreeRTOS after the initial driver and FSM are working.
-7. Integrate sensors and validate power-management behavior.
+1. Validate the SPI mode for the display.
+2. Complete ST7789 initialization, address windows, and RGB565 pixel writes.
+3. Refine timer validation with confirmed clock frequencies and cursor measurements.
+4. Add button handling and an application FSM for pet behavior.
+5. Introduce FreeRTOS after the initial driver and FSM are working.
+6. Integrate sensors and validate power-management behavior.
 
 Arduino remains a hardware-validation reference. The Silicon Labs SDK is the main firmware development environment.
 
