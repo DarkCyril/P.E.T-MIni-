@@ -16,14 +16,15 @@ Development currently focuses on validating individual hardware components and b
 | Timing calculations | Prescaler, counter tick duration, TOP, and LED cycle calculations documented |
 | ST7789 hardware reset | Blocking TIMER1 reset routine implemented; reset and recovery behavior captured with a logic analyzer |
 | SDK hardware SPI | EUSART1 configured for MSB-first transfers and routed to PA3/SCLK and PA5/MOSI |
-| SPI data validation | MSB-first transfers captured at approximately 1 MHz |
+| SPI data validation | MSB-first transfers captured at approximately 1 MHz (Mode 0 tests) |
 | Command/data writes | `st7789_write_byte()` implemented; D/C timing bug fixed and checked on the logic analyzer |
-| ST7789 initialization and pixels | Pending SPI mode check, initialization, address windows, and pixel writes |
+| ST7789 initialization | `st7789_init()` implemented; display works on hardware in SPI Mode 3 |
+| Pixel drawing | `draw_rect()` draws filled RGB565 rectangles on hardware |
 | Application FSM | Planned |
 | FreeRTOS integration | Planned after the display driver and initial FSM are working |
 | Integrated virtual pet firmware | Planned |
 
-The Arduino display test remains the working screen reference. The custom SDK driver has verified reset behavior, basic SPI output, and command/data selection, but does not yet initialize the display or draw pixels.
+The custom SDK driver now resets and initializes the display and draws filled rectangles. The Arduino test remains a reference for comparison.
 
 SDK development is carried out in VS Code with the Silicon Labs extension. Git tracks local changes and updates pushed to GitHub.
 
@@ -200,6 +201,41 @@ Drawing occurs once in `setup()`; the display retains the image while `loop()` i
 
 These tests provide a working hardware reference for the custom Silicon Labs SDK driver.
 
+![Rectangles drawn by the SDK driver](docs/images/st7789-first-rectangles.jpg)
+
+### SDK Driver: Initialization
+
+`st7789_init()` runs these steps:
+
+1. `GPIO_SetUp()` and `SPI_Setup()` configure the pins and EUSART1.
+2. `st7789_reset()` performs the hardware reset.
+3. Sends Sleep Out (`0x11`) and waits 120 ms.
+4. Sets 16-bit color (`0x3A`, data `0x55`).
+5. Turns the display on (`0x29`).
+
+### SDK Driver: Drawing Rectangles
+
+`draw_rect(x, y, x1, y1, color)` sets the column range (`0x2A`) and row range (`0x2B`), starts a memory write (`0x2C`), then sends each RGB565 pixel high byte first. Both corners are included, so `(0, 0)` to `(100, 100)` is 101 x 101 pixels.
+
+Current limitations:
+
+- `x1` must be at least `x`, and `y1` at least `y`.
+- Coordinates are not checked against the screen size.
+- The pixel count is 16-bit, so areas above 65,535 pixels overflow.
+- The screen is not cleared during initialization.
+
+### Error Found: SPI Mode
+
+**Problem:** the SDK driver used SPI Mode 0, the Silicon Labs default. This module has no CS pin.
+
+**Fix:** set Mode 3 (clock idles HIGH, data sampled on the rising edge) in `SPI_Setup()`. This matches the working Arduino sketch, which uses `SPI_MODE3`.
+
+```c
+mySPIconfig.clockMode = eusartClockMode3;
+```
+
+**Open question:** why this module fails in Mode 0 has not been confirmed. Mode 0 and Mode 3 have not been compared on the logic analyzer.
+
 ### SDK Driver: Hardware Reset
 
 The custom driver is being developed in `PET_Mini/st7789.c`, with public declarations in `PET_Mini/st7789.h`.
@@ -235,13 +271,12 @@ EUSART1 is configured as an SPI master using Silicon Labs EMLIB.
 | Peripheral | EUSART1 |
 | Requested bit rate | 1,000,000 bits/s |
 | Frame length | 8 bits |
-| Clock mode | Mode 0: idle LOW, sample on rising edge |
+| Clock mode | Mode 3: idle HIGH, sample on rising edge |
 | Bit order | MSB first (`msbFirst = true`) |
 | Clock output | PA3 / D8 |
 | Data output | PA5 / D10 |
 | Chip select | No exposed CS pin on the display module |
 | MISO | Not wired |
-| Test sequence | `0xAB` data, `0x91` command, `0x33` data, `0x11` command |
 
 The setup uses:
 
@@ -334,7 +369,7 @@ The wait loop blocks the caller and has no timeout.
 
 ### Initial SPI Logic Analyzer Results
 
-These captures were taken before MSB-first transmission was configured.
+These captures were taken in Mode 0, before MSB-first transmission was configured.
 
 SPI output was captured using PulseView at **24 MHz sampling**.
 
@@ -359,17 +394,7 @@ An earlier `0xAF` test produced `11110101`, also consistent with LSB-first trans
 
 A later capture shows the first SPI activity near **124.55 ms from capture start**, consistent with the increased recovery-delay target. An exact reset-recovery measurement still requires cursors placed on the RST rising edge and first SPI clock edge.
 
-These captures verify basic data and clock output. They do not yet establish successful communication with the display controller.
-
-### Remaining Display Driver Work
-
-- Select and verify the display's SPI mode against the working reference.
-- Implement the ST7789 initialization sequence.
-- Configure address windows.
-- Transfer RGB565 pixel data.
-- Draw the first pixels using the SDK driver.
-
-The working Arduino test uses `SPI_MODE3`; the SDK test currently uses Mode 0. Display communication has not yet been validated with the SDK configuration.
+These captures verify basic data and clock output only. The D/C timing captures above were also taken in Mode 0.
 
 ### Reset Logic Analyzer Validation
 
@@ -517,9 +542,9 @@ Exact tested tool versions, generation steps, and programming instructions remai
 
 ## Next Development Steps
 
-1. Validate the SPI mode for the display.
-2. Complete ST7789 initialization, address windows, and RGB565 pixel writes.
-3. Refine timer validation with confirmed clock frequencies and cursor measurements.
+1. Handle reversed coordinates and large areas in `draw_rect()`.
+2. Add bounds checks and a screen clear.
+3. Design the pet sprites and animations.
 4. Add button handling and an application FSM for pet behavior.
 5. Introduce FreeRTOS after the initial driver and FSM are working.
 6. Integrate sensors and validate power-management behavior.
