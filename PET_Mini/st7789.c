@@ -1,9 +1,13 @@
+// Timing assumes TIMER1 receives an 80 MHz clock with divide-by-1:
+// Pulse: approximately 12.5 us. Recovery: approximately 120 ms.
+
 #include "st7789.h"
 #include "em_gpio.h"
 #include "em_timer.h"
 #include "em_cmu.h"
 #include "em_eusart.h"
-
+#include "sl_sleeptimer.h"
+#include <stdint.h>
 
 
 enum GPIO_PINS {
@@ -15,7 +19,7 @@ enum GPIO_PINS {
     ST7789_SDA_PIN      = 5
 };
 
-//RST Configs 
+//RST Defaults 
 #define ST7789_RESET_PULSE_TOP     1000
 #define ST7789_RESET_RECOVERY_TOP  10000000
 #define ST7789_TIMER_START_COUNT   0
@@ -23,14 +27,13 @@ enum GPIO_PINS {
 //SPI Configs
 #define ST7789_SPI_BITRATE 1000000
 
-// Timing assumes TIMER1 receives an 80 MHz clock with divide-by-1:
-// Pulse: approximately 12.5 us. Recovery: approximately 120 ms.
+//Init. 
 TIMER_Init_TypeDef st7789_timer_config;
-
 
 EUSART_SpiInit_TypeDef mySPIconfig;
 
 EUSART_SpiAdvancedInit_TypeDef mySPI_data;
+
 
 // Perform a hardware reset, then wait for display recovery.
 // Blocks the calling code during both waits.
@@ -121,6 +124,7 @@ void SPI_Setup(void){
     //SPI CONFIGS
     mySPIconfig = (EUSART_SpiInit_TypeDef)EUSART_SPI_MASTER_INIT_DEFAULT_HF; 
     mySPIconfig.bitRate = ST7789_SPI_BITRATE;
+    mySPIconfig.clockMode = eusartClockMode3;   // SCLK idles high, sample on rising edge
 
     mySPI_data = (EUSART_SpiAdvancedInit_TypeDef)EUSART_SPI_ADVANCED_INIT_DEFAULT;
     mySPI_data.msbFirst = true;
@@ -161,4 +165,67 @@ void st7789_write_byte(bool isData, uint8_t val){
    }
 
    st7789_transmit(val);
+}
+
+
+uint16_t draw_rect( uint16_t x,
+                    uint16_t y,
+                    uint16_t x1,
+                    uint16_t y1,
+                    uint16_t color ){
+    
+    uint16_t width = x1 - x + color_offset_adj;
+    uint16_t  height = y1 - y + color_offset_adj;
+    uint16_t area= height * width;
+
+    uint8_t upper_color_bit = (color >> 8) & 0xFF;
+    uint8_t lower_color_bit = color & 0xFF;
+
+   
+    //sets the next 4 btyes to x:x1 bounds  
+    st7789_write_byte(false, 0x2A);
+
+    //Bit mask to get upper and lower bits for both x and x1
+    st7789_write_byte(true, (x>> 8)&0xFF);
+    st7789_write_byte(true, x&0xFF);
+    st7789_write_byte(true, (x1>> 8)&0xFF);
+    st7789_write_byte(true, x1&0xFF);
+
+    //sets the next 4 btyes to y:y1 bounds  
+    st7789_write_byte(false, 0x2B);
+
+    //Bit mask to get upper and lower bits for both x and x1
+    st7789_write_byte(true, (y>> 8)&0xFF);
+    st7789_write_byte(true, y&0xFF);
+    st7789_write_byte(true, (y1>> 8)&0xFF);
+    st7789_write_byte(true, y1&0xFF);
+
+    //Gets data from MCU to st7789 
+    st7789_write_byte(false, 0x2C);
+    
+    for (int i = 0; i < area; i++ ){
+        st7789_write_byte(true, upper_color_bit);
+        st7789_write_byte(true, lower_color_bit);
+    }
+    return area;
+}
+
+void st7789_init(void){
+    GPIO_SetUp();
+    SPI_Setup();
+    st7789_reset();
+
+    // Leave sleep mode.
+    st7789_write_byte(false, 0x11);
+    sl_sleeptimer_delay_millisecond(120);
+
+    //16 BIT SET
+    st7789_write_byte(false, 0x3A);
+    st7789_write_byte(true, 0x55);
+
+    st7789_write_byte(false, 0x21);   // INVON
+
+    //Emable Output
+    st7789_write_byte(false, 0x29);
+       
 }

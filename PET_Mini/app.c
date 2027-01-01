@@ -24,21 +24,15 @@
 void app_init(void)
 {   
     //Inital GPIO states
-    GPIO_SetUp();
+    st7789_init();
 
-    //Expected RST from datasheet 
-    st7789_reset();   
+    //------------Testing Red------------ 
+    draw_rect(0, 0, 120, 120, ST7789_BLack);
+    draw_rect( 120, 0, 240, 120, ST7789_WHITE);
+    draw_rect(0, 120, 120, 240, ST7789_WHITE);
+    draw_rect( 120, 120, 240, 240, ST7789_BLack);
 
-    SPI_Setup();
-
-    //Inital Write Byte 
-    st7789_write_byte(true, 0xAB);
-    st7789_write_byte(false, 0x91);
-    st7789_write_byte(true, 0x33);
-    st7789_write_byte(false, 0x11);
-
-   
-
+    
 
 
 
